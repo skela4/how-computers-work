@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ch 6 · Logic with Switches</title>
+<link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← chapters</a>
+  <h1>Ch 6 · Logic with Switches <span class="muted small">(p. 41–56)</span></h1>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext" class="muted small"></div>
+</header>
+
+<main>
+
+<section class="card">
+  <p>In 1854, <b>George Boole</b>, a shoemaker's son who taught himself maths, wrote down logic as algebra. He never saw what you'll see today: his logic <b>built out of switches</b>. This is the moment computers become possible.</p>
+</section>
+
+<!-- 1. classes of cats -->
+<section class="card" data-step="cats">
+  <h2>1 · Sort the cats</h2>
+  <p>Boole's letters aren't numbers, they're <b>groups</b>. Build a question and see which cats match.</p>
+  <div id="pick1" class="build"></div>
+  <div class="center big mono" id="expr1"></div>
+  <div id="grid1" class="cats"></div>
+  <div class="center" id="res1"></div>
+  <div class="challenges"><ul id="chal1"></ul></div>
+</section>
+
+<!-- 2. series = AND -->
+<section class="card" data-step="and">
+  <h2>2 · Two switches in a row</h2>
+  <p>Tap the switches. Find all 4 ways to set them.</p>
+  <svg id="sv2" class="circ" viewBox="0 0 340 120"></svg>
+  <table class="tt" id="tt2"></table>
+  <div id="fb2" class="fb center"></div>
+</section>
+
+<!-- 3. parallel = OR -->
+<section class="card" data-step="or">
+  <h2>3 · Two switches side by side</h2>
+  <p>Same thing, wired differently. Find all 4 again.</p>
+  <svg id="sv3" class="circ" viewBox="0 0 340 150"></svg>
+  <table class="tt" id="tt3"></table>
+  <div id="fb3" class="fb center"></div>
+</section>
+
+<!-- 4. the pet shop machine -->
+<section class="card" data-step="shop">
+  <h2>4 · The cat-choosing machine</h2>
+  <p>At the pet shop you say: <i>“A male cat, neutered, white or tan; or a female cat, neutered, any colour but white; or any black cat.”</i> Here it is as 8 switches. Tap a cat: its switches close. Does the bulb light?</p>
+  <svg id="sv4" class="circ" viewBox="0 0 340 200"></svg>
+  <div class="mono small center" id="expr4"></div>
+  <div id="grid4" class="cats"></div>
+  <div id="fb4" class="fb center"></div>
+  <div class="mono small center" id="cnt4"></div>
+</section>
+
+<!-- 5. quiz -->
+<section class="card" data-step="quiz">
+  <h2>5 · Quiz</h2>
+  <div id="quiz5"></div>
+</section>
+
+<section class="card done" id="donecard" hidden>
+  <h2>✅ Chapter 6 done</h2>
+  <p>Switches in a row = <b>AND</b>. Switches side by side = <b>OR</b>. With enough switches, a bulb can answer any yes/no question.</p>
+  <p>But you have to flip switches by hand. The telegraph had <i>“a simple device that could perform operations of logic with much more agility than mere switches could”</i> (p. 56). Next: <b>Chapter 7 · Telegraphs and Relays</b>.</p>
+</section>
+
+</main>
+<script src="common.js?v=1"></script>
+<script src="c06.js?v=1"></script>
+</body>
+</html>

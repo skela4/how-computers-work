@@ -126,3 +126,17 @@ button:disabled { opacity:.5; }
 .center2 { justify-content:center; }
 .guess.left { justify-content:flex-start; }
 label input[type=range] { width:100%; display:block; margin:4px 0 10px; }
+
+/* chapter 6: cats, truth tables */
+.build .tabs { flex-wrap:wrap; justify-content:center; margin:4px 0; }
+.build .tab { padding:6px 10px; font-size:14px; }
+.cats { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0; }
+.cat { background:#1e1e1e; border:2px solid #333; border-radius:10px; padding:4px 2px; text-align:center; transition:opacity .2s, border-color .2s; }
+.cat.hit { border-color:var(--yel); background:#2a2610; }
+.cat.dim { opacity:.4; }
+.cat.yes { border-color:#83c167; } .cat.no { border-color:#fc6255; opacity:.6; }
+.catb { padding:0; background:none; border:none; width:100%; }
+.tiny2 { font-size:11px; color:#aaa; line-height:1.2; }
+.tt { margin:8px auto; border-collapse:collapse; font-family:monospace; font-size:16px; }
+.tt th, .tt td { padding:4px 16px; border-bottom:1px solid #333; text-align:center; }
+.tt tr.cur td { background:#2a2610; }
