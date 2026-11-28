@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How a computer works</title>
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<header><h1>How a computer works</h1><div class="muted small">following <i>Code</i> by Charles Petzold (2nd ed.), one chapter at a time</div></header>
+<main>
+  <a class="card lesson" href="c01.html" data-c="1"><h2>Ch 1 · Best Friends</h2><p class="muted small">flashlights, blink counting, Morse code</p></a>
+  <div class="card lesson locked"><h2>Ch 2 · Codes and Combinations</h2><p class="muted small">why each extra dot/dash doubles the codes</p></div>
+  <div class="card lesson locked"><h2>Ch 3 · Braille and Binary Codes</h2></div>
+  <div class="card lesson locked"><h2>Ch 4 · Anatomy of a Flashlight</h2><p class="muted small">the bit of electricity you need</p></div>
+  <div class="card lesson locked"><h2>Ch 5 · Communicating Around Corners</h2></div>
+  <div class="card lesson locked"><h2>Ch 6 · Logic with Switches</h2></div>
+  <p class="muted small">Extra practice: <a href="l01.html" style="color:var(--blu)">switches → bits playground</a> (preview of ch 2–3 and 9–11)</p>
+</main>
+<script>document.querySelectorAll("[data-c]").forEach(a => { if (localStorage.getItem("hcw-done-c" + a.dataset.c)) a.querySelector("h2").textContent += " ✓"; });</script>
+</body>
+</html>

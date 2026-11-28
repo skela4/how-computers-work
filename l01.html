@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lesson 1 · Switches → bits</title>
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← lessons</a>
+  <h1>Lesson 1 · Switches → bits</h1>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext" class="muted small"></div>
+</header>
+
+<main>
+
+<!-- 1. switch -->
+<section class="card" data-step="switch">
+  <h2>1 · A switch</h2>
+  <p>Tap the switch. Off = <b>0</b>, on = <b>1</b>. Those are the only two states.</p>
+  <div class="center">
+    <svg id="circuit" viewBox="0 0 300 170" width="100%" style="max-width:340px">
+      <path id="wire" d="M40 40 H120 M180 40 H230 M40 40 V140 H260 V75" fill="none" stroke="#666" stroke-width="5"/>
+      <circle cx="120" cy="40" r="5" fill="#fff"/>
+      <line id="lever" x1="120" y1="40" x2="175" y2="10" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <circle id="bulb" cx="260" cy="50" r="25" fill="#1c1c1c" stroke="#666" stroke-width="4"/>
+      <rect x="20" y="70" width="40" height="50" rx="5" fill="#333" stroke="#888"/>
+      <text x="40" y="100" fill="#ccc" font-size="14" text-anchor="middle">bat</text>
+    </svg>
+    <button id="swbtn" class="big">OFF = 0</button>
+  </div>
+  <p class="muted small">A <b>transistor</b> is the same switch with no finger: a small electric signal on a third wire flips it.</p>
+</section>
+
+<!-- 2. noise -->
+<section class="card" data-step="noise">
+  <h2>2 · Why only 2 states?</h2>
+  <p>Think of a <b>glass of water on a bumpy bus</b>. The water keeps wobbling. A computer wire is the same: the electricity wobbles a little.</p>
+  <p><b>Game:</b> look at the wobbling glass and guess the level. Play a few rounds in each mode.</p>
+  <div class="tabs">
+    <button id="m10" class="tab">10 levels</button>
+    <button id="m2" class="tab">2 levels</button>
+  </div>
+  <div class="center"><canvas id="glass" width="200" height="260"></canvas></div>
+  <div id="guess" class="guess"></div>
+  <div id="gfb" class="fb center"></div>
+  <div class="scores">
+    <div>10 levels: <b id="sc10">0 / 0</b> right</div>
+    <div>2 levels: <b id="sc2">0 / 0</b> right</div>
+  </div>
+  <p class="muted small" id="glesson">Play at least 5 rounds of each.</p>
+</section>
+
+<!-- 3. doubling -->
+<section class="card" data-step="double">
+  <h2>3 · More switches</h2>
+  <p>Each row is one pattern (yellow = on). Press <b>+</b> to add a switch (blue ring) and watch: the whole list gets <b>copied</b>. One copy has the new switch off, the other has it on.</p>
+  <div class="center">
+    <button id="minus" class="sq">−</button>
+    <span id="ncount" class="big mono">1</span> switch(es)
+    <button id="plus" class="sq">+</button>
+  </div>
+  <div id="pattot" class="center big"></div>
+  <div id="patlist" class="mono patlist"></div>
+  <p class="muted small" id="dblhint">Picture it like this: adding a switch = photocopying the list. So the list doubles.</p>
+</section>
+
+<!-- 4. byte builder -->
+<section class="card" data-step="byte">
+  <h2>4 · Build a byte</h2>
+  <p>8 switches = 1 <b>byte</b>. Tap the bits. Each spot has a value: add up the ones that are <b>on</b>.</p>
+  <div id="byte" class="bits"></div>
+  <div id="weights" class="bits weights"></div>
+  <div class="readout">
+    <div>number <span id="bnum" class="mono big">0</span></div>
+    <div>letter <span id="bchr" class="mono big">–</span></div>
+  </div>
+  <div class="challenges">
+    <p><b>Challenges</b> (they check themselves):</p>
+    <ul id="chal"></ul>
+  </div>
+  <button id="clr" class="ghost">all off</button>
+</section>
+
+<!-- 5. text to bits -->
+<section class="card" data-step="text">
+  <h2>5 · Your text, as switches</h2>
+  <p>Type anything. That's exactly what's stored in your PC's memory. <b>Tap a bit</b> to flip it and see the letter change.</p>
+  <input id="txt" maxlength="12" value="Skel" autocomplete="off" autocapitalize="off">
+  <div id="txtbits"></div>
+  <p class="muted small" id="flipnote">One flipped bit = a different letter. That's why noise (step 2) matters so much.</p>
+</section>
+
+<!-- 6. quiz -->
+<section class="card" data-step="quiz">
+  <h2>6 · Quiz</h2>
+  <div class="q">
+    <p>a) How many patterns can <b>4</b> switches make?</p>
+    <input id="q1" inputmode="numeric" placeholder="number"><button data-q="1">check</button>
+    <div id="f1" class="fb"></div>
+  </div>
+  <div class="q">
+    <p>b) Smallest number of switches for at least <b>1000</b> different patterns?</p>
+    <input id="q2" inputmode="numeric" placeholder="number"><button data-q="2">check</button>
+    <div id="f2" class="fb"></div>
+  </div>
+  <div class="q">
+    <p>c) Lowercase <b>a</b> is number 97. Which pattern is it?</p>
+    <input id="q3" inputmode="numeric" placeholder="8 bits, e.g. 01000001" maxlength="8"><button data-q="3">check</button>
+    <div id="f3" class="fb"></div>
+  </div>
+</section>
+
+<section class="card done" id="donecard" hidden>
+  <h2>✅ Lesson 1 done</h2>
+  <p>Next up: lesson 2, how switches <b>decide</b> (logic gates).</p>
+</section>
+
+</main>
+<script src="l01.js?v=4"></script>
+</body>
+</html>

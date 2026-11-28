@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ch 1 · Best Friends</title>
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← chapters</a>
+  <h1>Ch 1 · Best Friends <span class="muted small">(Code, p. 1–6)</span></h1>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext" class="muted small"></div>
+</header>
+
+<main>
+
+<section class="card">
+  <p>You're 10. Your best friend lives across the street, windows facing yours. Parents took the phones. You both have a <b>flashlight</b>. How do you talk?</p>
+  <label class="small"><input type="checkbox" id="snd" checked style="width:auto"> sound with the light</label>
+</section>
+
+<!-- 1. blink counting -->
+<section class="card" data-step="count">
+  <h2>1 · Idea: count the blinks</h2>
+  <p>A = 1 blink, B = 2, C = 3 … Z = 26. Your friend sends one letter. <b>Count the blinks</b>, then tap the letter.</p>
+  <div class="lamp-wrap"><div class="flash" id="fl1"></div></div>
+  <div class="center"><button id="play1">▶ watch a letter</button></div>
+  <div id="pick1" class="guess"></div>
+  <div id="fb1" class="fb center"></div>
+  <div class="muted small center" id="sc1"></div>
+</section>
+
+<!-- 2. pauses -->
+<section class="card" data-step="pause">
+  <h2>2 · Why pauses matter</h2>
+  <p>Your friend sends the word <b>BAD</b> (2 + 1 + 4 blinks) but forgets the pauses between letters. Watch.</p>
+  <div class="lamp-wrap"><div class="flash" id="fl2"></div></div>
+  <div class="center"><button id="play2a">▶ BAD, no pauses</button> <button id="play2b">▶ BAD, with pauses</button></div>
+  <p id="q2" class="center" hidden>You saw 7 blinks in a row. Which letter do 7 blinks mean?</p>
+  <div id="pick2" class="guess"></div>
+  <div id="fb2" class="fb center"></div>
+</section>
+
+<!-- 3. compare -->
+<section class="card" data-step="compare">
+  <h2>3 · Counting vs Morse</h2>
+  <p>Morse code uses <b>two kinds</b> of blinks: short <b>·</b> (dot) and long <b>–</b> (dash). Type a message and compare.</p>
+  <input id="msg" value="How are you?" maxlength="40" autocomplete="off">
+  <div class="scores big2">
+    <div>counting<br><b id="cntA">–</b><br><span class="muted small">blinks</span></div>
+    <div>Morse<br><b id="cntM">–</b><br><span class="muted small">blinks</span></div>
+  </div>
+  <div id="mshow" class="mono small center morse-line"></div>
+  <p class="muted small" id="cnote"></p>
+</section>
+
+<!-- 4. read Morse -->
+<section class="card" data-step="read">
+  <h2>4 · Read Morse</h2>
+  <p>Your friend blinks one letter in Morse. Short = dot, long = dash. Use the table.</p>
+  <div class="lamp-wrap"><div class="flash" id="fl4"></div></div>
+  <div class="center"><button id="play4">▶ watch a letter</button></div>
+  <div id="seen4" class="center mono big"></div>
+  <div id="pick4" class="guess"></div>
+  <div id="fb4" class="fb center"></div>
+  <div class="muted small center" id="sc4"></div>
+  <div class="mtable mono small" id="tab4"></div>
+</section>
+
+<!-- 5. send Morse -->
+<section class="card" data-step="send">
+  <h2>5 · You send</h2>
+  <p><b>Hold</b> the button: a quick tap = dot ·, a longer hold = dash –. Stop for a moment and the letter is read.</p>
+  <div class="lamp-wrap"><div class="flash" id="fl5"></div></div>
+  <div class="center"><button id="key" class="key">hold to blink</button></div>
+  <div class="center mono big" id="cur5">&nbsp;</div>
+  <div class="center mono big" id="txt5">&nbsp;</div>
+  <div class="center"><button id="clr5" class="ghost">clear</button></div>
+  <div class="challenges"><ul id="chal5"></ul></div>
+  <div class="mtable mono small" id="tab5"></div>
+</section>
+
+<!-- 6. key idea -->
+<section class="card" data-step="two">
+  <h2>6 · The key idea</h2>
+  <p>The chapter ends (p. 6) with one word in italics. What's the key word?</p>
+  <div id="pick6" class="guess wide"></div>
+  <div id="fb6" class="fb"></div>
+</section>
+
+<section class="card done" id="donecard" hidden>
+  <h2>✅ Chapter 1 done</h2>
+  <p>"Two different anything can, with suitable combinations, convey all types of information." A computer is built on that: off/on, 0/1.</p>
+  <p>Next: <b>Chapter 2 · Codes and Combinations</b>: why 1 dot/dash gives 2 codes, 2 give 4, 3 give 8…</p>
+</section>
+
+</main>
+<script src="c01.js?v=4"></script>
+</body>
+</html>
