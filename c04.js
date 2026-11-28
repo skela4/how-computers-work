@@ -144,9 +144,11 @@ function draw4() {
 function anim4(t) {
   const r = +$("res4").value, h = 50 - 4 * r, y = 60 - h / 2;   // thinner pipe for more ohms
   const lv = Math.min(1, flowAmps / 1.5);
-  flowT = (flowT + flowAmps * 2.2) % 40;
+  // drops are 20px apart: moving more than 10px per frame makes them look like they go BACKWARDS
+  // (wagon-wheel effect), so speed grows with flow but stays under 9px/frame
+  flowT = (flowT + 9 * (1 - Math.exp(-flowAmps / 1.5))) % 20;
   let drops = "";
-  for (let x = -40 + flowT; x < 290; x += 20) drops += `<circle cx="${30 + x}" cy="60" r="${Math.max(2, h / 5)}" fill="#58c4dd"/>`;
+  for (let x = -20 + flowT; x < 290; x += 20) drops += `<circle cx="${30 + x}" cy="60" r="${Math.max(2, h / 5)}" fill="#58c4dd"/>`;
   $("sv4").innerHTML = `<rect x="20" y="${y}" width="260" height="${h}" rx="${h / 2}" fill="#163a46" stroke="#58c4dd" stroke-width="2"/>
     <clipPath id="cp4"><rect x="20" y="${y}" width="260" height="${h}" rx="${h / 2}"/></clipPath>
     <g clip-path="url(#cp4)">${flowAmps > 0 ? drops : ""}</g>
