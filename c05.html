@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ch 5 · Communicating Around Corners</title>
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← chapters</a>
+  <h1>Ch 5 · Communicating Around Corners <span class="muted small">(p. 31–39)</span></h1>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext" class="muted small"></div>
+</header>
+
+<main>
+
+<section class="card">
+  <p>You're 12. Your best friend moved away. Your new best friend lives <b>next door</b>, but the windows don't face each other: flashlights can't work. Unless… you take the flashlight apart and make the <b>wires longer</b>.</p>
+</section>
+
+<!-- 1. one-way -->
+<section class="card" data-step="one">
+  <h2>1 · A flashlight with long wires</h2>
+  <p>Battery and switch at <b>your</b> house, bulb at your <b>friend's</b>. Two wires hop over the fence. <b>Hold</b> the switch to blink.</p>
+  <svg id="sv1" class="circ" viewBox="0 0 340 200"></svg>
+  <div class="center"><button id="key1" class="key">hold your switch</button></div>
+  <div class="center muted small" id="cnt1"></div>
+</section>
+
+<!-- 2. two-way, then common -->
+<section class="card" data-step="two">
+  <h2>2 · Talk both ways, with fewer wires</h2>
+  <p>Add a second circuit so your friend can answer. Then share one wire between both circuits: that shared wire is called the <b>common</b>.</p>
+  <svg id="sv2" class="circ" viewBox="0 0 340 230"></svg>
+  <div class="tabs center2"><button id="m2a" class="tab sel">4 wires</button><button id="m2b" class="tab">3 wires (common)</button></div>
+  <div class="center"><button id="you2">your switch: off</button> <button id="fr2">friend's switch: off</button></div>
+  <div class="challenges"><ul id="chal2"></ul></div>
+</section>
+
+<!-- 3. the earth as a wire -->
+<section class="card" data-step="earth">
+  <h2>3 · Use the Earth as a wire</h2>
+  <p>The Earth is a giant conductor. Bury a copper pole at each house and the ground replaces a wire. Only <b>1 wire</b> crosses the fence now. Try both batteries.</p>
+  <svg id="sv3" class="circ" viewBox="0 0 340 220"></svg>
+  <div class="tabs center2"><button id="lo3" class="tab sel">flashlight battery 1.5 V</button><button id="hi3" class="tab">big battery 100 V</button></div>
+  <div class="center"><button id="sw3">switch: off</button></div>
+  <div id="fb3" class="fb center"></div>
+</section>
+
+<!-- 4. how far -->
+<section class="card" data-step="far">
+  <h2>4 · How far can the wire go?</h2>
+  <p>Wire isn't perfect: the longer it is, the more it slows the flow (like a longer, thinner pipe). Move your friend farther away.</p>
+  <div class="center"><span class="flash" id="bulb4"></span></div><div class="center muted small">your friend's bulb</div>
+  <label class="small">distance: <b id="dv4"></b><input id="dist4" type="range" min="0" max="6" step="1" value="0"></label>
+  <div class="tabs center2"><button id="thin4" class="tab sel">thin wire</button><button id="thick4" class="tab">thick wire</button></div>
+  <div class="tabs center2"><button id="lowv4" class="tab sel">3 V flashlight</button><button id="highv4" class="tab">high voltage + house bulb</button></div>
+  <div class="center" id="out4"></div>
+  <div class="challenges"><ul id="chal4"></ul></div>
+</section>
+
+<!-- 5. quiz -->
+<section class="card" data-step="quiz">
+  <h2>5 · Quiz</h2>
+  <div id="quiz5"></div>
+</section>
+
+<section class="card done" id="donecard" hidden>
+  <h2>✅ Chapter 5 done</h2>
+  <p>Wires let you send messages around corners and far away… but not <i>too</i> far: <i>“At most, the limit for a working system according to this scheme was a couple of hundred miles.”</i> (p. 39)</p>
+  <p>The fix is <i>“a simple and humble device, but one from which entire computers can be built.”</i> Next: <b>Chapter 6 · Logic with Switches</b>.</p>
+</section>
+
+</main>
+<script src="common.js?v=1"></script>
+<script src="c05.js?v=1"></script>
+</body>
+</html>
