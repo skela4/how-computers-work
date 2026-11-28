@@ -154,3 +154,10 @@ label input[type=range] { width:100%; display:block; margin:4px 0 10px; }
 .tabs.inline .tab { padding:5px 10px; font-size:14px; }
 .okc { color:#8fd17a; } .noc { color:#fc6255; }
 h3.small { margin:14px 0 2px; color:var(--blu); }
+
+/* chapter 8 v2 */
+.big2 { font-size:18px; padding:12px 22px; border-radius:12px; min-width:110px; }
+.big2.sel { background:var(--yel); color:#000; border-color:var(--yel); }
+.job { border:1px solid #333; border-radius:10px; padding:8px 10px; margin:8px 0; }
+.job.ok { border-color:var(--grn); }
+.job p { margin:4px 0 6px; }
