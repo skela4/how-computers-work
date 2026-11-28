@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ch 4 · Anatomy of a Flashlight</title>
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← chapters</a>
+  <h1>Ch 4 · Anatomy of a Flashlight <span class="muted small">(p. 21–29)</span></h1>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext" class="muted small"></div>
+</header>
+
+<main>
+
+<section class="card">
+  <p>Take a flashlight apart: batteries, a bulb, a switch, some metal. That's all. And it's <b>all the electricity you need</b> for the rest of the book. Yellow dots = electrons moving.</p>
+</section>
+
+<!-- 1. build the circuit -->
+<section class="card" data-step="build">
+  <h2>1 · Build a flashlight</h2>
+  <p>A battery, a bulb, wires. Two pieces are missing. Fix them.</p>
+  <svg id="sv1" class="circ" viewBox="0 -14 340 224"></svg>
+  <div class="center"><button id="wire1">+ add the missing wire</button> <button id="sw1">touch the 2 loose ends</button></div>
+  <div id="fb1" class="fb center"></div>
+</section>
+
+<!-- 2. batteries -->
+<section class="card" data-step="batt">
+  <h2>2 · Two batteries</h2>
+  <p>Tap a battery to <b>flip it</b>. Then try placing them side by side.</p>
+  <svg id="sv2" class="circ" viewBox="0 -14 340 224"></svg>
+  <div class="tabs center2"><button id="ser2" class="tab sel">end to end</button><button id="par2" class="tab">side by side</button></div>
+  <div class="center"><button id="f2a">flip top battery</button> <button id="f2b">flip bottom battery</button></div>
+  <div class="readout"><div>push <b id="v2" class="mono">3 V</b></div><div>light <b id="b2">bright</b></div><div>lasts <b id="l2">1×</b></div></div>
+  <div class="challenges"><ul id="chal2"></ul></div>
+</section>
+
+<!-- 3. what conducts -->
+<section class="card" data-step="mat">
+  <h2>3 · What lets electricity through?</h2>
+  <p>Put something in the gap and see if the bulb lights. Try at least 5 things.</p>
+  <svg id="sv3" class="circ" viewBox="0 -14 340 224"></svg>
+  <div id="pick3" class="guess wide"></div>
+  <div id="fb3" class="fb center"></div>
+  <div class="mono small center" id="tried3"></div>
+</section>
+
+<!-- 4. water pipe -->
+<section class="card" data-step="pipe">
+  <h2>4 · Push, pipe, flow</h2>
+  <p>Think of water in a pipe: the <b>push</b> is the battery (volts), a <b>thin pipe</b> slows it down (resistance, in ohms), the <b>flow</b> is how much moves (current, in amps).</p>
+  <svg id="sv4" viewBox="0 0 340 120" width="100%"></svg>
+  <label class="small">push: <b id="pv4">3</b> volts<input id="push4" type="range" min="0" max="6" step="0.5" value="1.5"></label>
+  <label class="small">pipe thinness: <b id="rv4">4</b> ohms<input id="res4" type="range" min="1" max="10" step="1" value="8"></label>
+  <div class="center big" id="flow4"></div>
+  <div class="challenges"><ul id="chal4"></ul></div>
+</section>
+
+<!-- 5. the switch -->
+<section class="card" data-step="sw">
+  <h2>5 · The switch (a word trap)</h2>
+  <p>Tap the switch.</p>
+  <svg id="sv5" class="circ" viewBox="0 -14 340 224"></svg>
+  <div class="center big" id="lab5"></div>
+  <p class="muted small" id="note5"></p>
+</section>
+
+<!-- 6. quiz -->
+<section class="card" data-step="quiz">
+  <h2>6 · Quiz</h2>
+  <div id="quiz6"></div>
+</section>
+
+<section class="card done" id="donecard" hidden>
+  <h2>✅ Chapter 4 done</h2>
+  <p><i>“Either the switch is closed or it’s open. Either current flows or it doesn’t. Either the lightbulb lights up or it doesn’t.”</i> (p. 29)</p>
+  <p>On/off again, like Morse and Braille. Next: <b>Chapter 5 · Communicating Around Corners</b>: using this circuit to send messages to your friend's house.</p>
+</section>
+
+</main>
+<script src="common.js?v=1"></script>
+<script src="c04.js?v=1"></script>
+</body>
+</html>

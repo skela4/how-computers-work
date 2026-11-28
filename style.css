@@ -118,3 +118,11 @@ button:disabled { opacity:.5; }
 .brow .bc { text-align:center; }
 .brow .bc.shift .bcell { outline:2px solid var(--org, #ff9f43); }
 .brow.inline { display:inline-flex; vertical-align:middle; margin:0 4px; gap:4px; }
+
+/* chapter 4: circuits */
+.circ { width:100%; max-width:380px; display:block; margin:6px auto; }
+.elec { animation:flow linear infinite; }
+@keyframes flow { to { stroke-dashoffset:-36; } }
+.center2 { justify-content:center; }
+.guess.left { justify-content:flex-start; }
+label input[type=range] { width:100%; display:block; margin:4px 0 10px; }
