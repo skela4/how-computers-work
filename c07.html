@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ch 7 · Telegraphs and Relays</title>
+<link rel="stylesheet" href="style.css?v=14">
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← chapters</a>
+  <h1>Ch 7 · Telegraphs and Relays <span class="muted small">(p. 57–63)</span></h1>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext" class="muted small"></div>
+</header>
+
+<main>
+
+<section class="card">
+  <p>Early 1800s: you could talk <b>instantly</b> (shout) or <b>far</b> (send a letter on a horse), never both. Samuel Morse, a painter, fixed that with a wire and a magnet. Practical lightbulbs didn't exist until 1879, so he needed something else at the far end.</p>
+</section>
+
+<!-- 1. electromagnet -->
+<section class="card" data-step="magnet">
+  <h2>1 · Make a magnet out of electricity</h2>
+  <p>Wrap insulated wire around an iron bar and send current through it: the bar becomes a <b>magnet</b>. Stop the current and it's plain iron again.</p>
+  <svg id="sv1" class="circ" viewBox="0 0 340 190"></svg>
+  <label class="small">turns of wire: <b id="tv1"></b><input id="turns1" type="range" min="0" max="200" step="25" value="50"></label>
+  <div class="center"><button id="sw1">switch: off</button></div>
+  <div class="challenges"><ul id="chal1"></ul></div>
+</section>
+
+<!-- 2. sounder -->
+<section class="card" data-step="sounder">
+  <h2>2 · The sounder: hear the message</h2>
+  <p>At the far end, the magnet pulls a metal bar down: <b>click</b>. Let go and a spring pulls it back up: <b>clack</b>. A quick click-clack is a dot, a slow click…clack is a dash. Turn your sound on 🔊.</p>
+  <svg id="sv2" class="circ" viewBox="0 0 340 150"></svg>
+  <div class="center"><button id="key2" class="key">hold the key</button></div>
+  <div class="center big mono" id="tape2"></div>
+  <div class="center" id="msg2"></div>
+  <div class="challenges"><ul id="chal2"></ul></div>
+</section>
+
+<!-- 3. relay -->
+<section class="card" data-step="relay">
+  <h2>3 · The lazy operator's trick: the relay</h2>
+  <p>You work in a hut halfway across America. A weak signal arrives from the east, you copy it with your own key and fresh battery to the west. One day you notice the sounder bar moves <i>exactly</i> like your key… so you tie them together with a stick and go fishing. That's a <b>relay</b>: a switch flipped by electricity instead of a hand.</p>
+  <svg id="sv3" class="circ" viewBox="0 0 340 230"></svg>
+  <div class="center"><button id="key3" class="key">hold: signal from the east</button></div>
+  <div class="center" id="out3"></div>
+  <div class="challenges"><ul id="chal3"></ul></div>
+</section>
+
+<!-- 4. across America -->
+<section class="card" data-step="usa">
+  <h2>4 · New York → California</h2>
+  <p>3,000 miles. A telegraph wire works for about <b>300 miles</b> at most (with 300 volts, p. 60). Add relay huts along the line, then send a dot from New York.</p>
+  <svg id="sv4" class="circ" viewBox="0 0 340 120"></svg>
+  <label class="small">relay huts: <b id="hv4"></b><input id="huts4" type="range" min="0" max="12" step="1" value="0"></label>
+  <div class="center"><button id="key4" class="key">hold the key in New York</button></div>
+  <div class="center" id="out4"></div>
+  <div class="challenges"><ul id="chal4"></ul></div>
+</section>
+
+<!-- 5. quiz -->
+<section class="card" data-step="quiz">
+  <h2>5 · Quiz</h2>
+  <div id="quiz5"></div>
+</section>
+
+<section class="card done" id="donecard" hidden>
+  <h2>✅ Chapter 7 done</h2>
+  <p>A relay is <i>“a switch that's turned on and off not by human hands but by an electrical current”</i> (p. 63). The output of one relay can flip the next one, and the next…</p>
+  <p>Remember chapter 6: switches in a row = AND. What if the switches were <b>relays</b>? Next: <b>Chapter 8 · Relays and Gates</b>.</p>
+</section>
+
+</main>
+<script src="common.js?v=1"></script>
+<script src="c07.js?v=1"></script>
+</body>
+</html>
