@@ -65,28 +65,7 @@ $("add3").onclick = () => { used3 = st.u3 = true; save(); draw2(); };
 $("add6").onclick = () => { used3 = used6 = st.u3 = st.u6 = true; save(); draw2(); };
 draw2();
 
-/* 3. read a random cell */
-let ans3 = null, right3 = st.r3 || 0;
-const POOL3 = "abcdeklmnouvxyz".split("");
-function new3() {
-  ans3 = POOL3[Math.floor(Math.random() * POOL3.length)];
-  $("cell3").outerHTML = cellHTML(BR[ans3], { cls: "big ro" }).replace('class="bcell', 'id="cell3" class="bcell');
-  const opts = new Set([ans3]);
-  while (opts.size < 4) opts.add(POOL3[Math.floor(Math.random() * POOL3.length)]);
-  buttons($("pick3"), [...opts].sort());
-  $("sc3").textContent = `${right3} / 4 right`;
-}
-$("pick3").onclick = e => {
-  const v = e.target.dataset.v; if (!v || !ans3) return;
-  const ok = v === ans3;
-  fb($("fb3"), ok, ok ? `✓ ${ans3}` : `✗ it was <b>${ans3}</b> (dots ${BR[ans3].split("").join(" ")})`);
-  if (ok) { right3++; st.r3 = right3; save(); }
-  if (right3 >= 4) done("read");
-  ans3 = null; setTimeout(new3, 1100);
-};
-new3();
-
-/* 4. text → Braille with capital and number indicators */
+/* 3. text → Braille with capital and number indicators */
 const DIG = "1234567890";
 function toCells(s) {
   const out = []; let inNum = false;
@@ -114,7 +93,7 @@ function draw4() {
 $("txt4").oninput = draw4;
 draw4();
 
-/* 5. quiz */
+/* 4. quiz */
 $("qnum").innerHTML = toCells("256").map(c => cellHTML(c.d)).join("");
 const ANS = {
   1: ["64", "✓ 2⁶ = 64.", "Each dot is flat or raised: multiply 2 by itself 6 times."],
