@@ -83,3 +83,18 @@ input[type=range] { max-width:none; padding:0; }
 .big .mc .d { width:14px; height:14px; } .big .mc .h { width:38px; height:14px; } .big .mc { gap:9px; }
 .morse-line > span { display:inline-block; margin:2px 6px; }
 .morse-line .n { color:var(--mut); font-size:12px; }
+
+/* chapter 2 */
+.mtable.alpha { grid-template-columns:repeat(2,1fr); }
+.cell { display:flex; align-items:center; gap:6px; margin:0; padding:6px 8px; font-size:15px; text-align:left; }
+.cell b { color:var(--blu); width:14px; }
+.ltable { background:#181818; border-radius:10px; padding:8px; margin:8px 0; }
+.ltable .tag { margin-bottom:4px; }
+.sub { font-size:12px; margin:4px 0 2px; padding:2px 6px; border-radius:6px; display:inline-block; }
+.sub.a { background:#18282e; } .sub.b { background:#2c2a14; }
+.cells { display:flex; flex-wrap:wrap; gap:6px; }
+.cell2 { display:inline-flex; align-items:center; gap:4px; background:#222; border-radius:8px; padding:4px 6px; }
+.cell2 b { color:var(--blu); }
+button.wide2 { width:80px; font-size:30px; font-weight:700; }
+button:disabled { opacity:.5; }
+#tree text { font-family:ui-monospace,monospace; }

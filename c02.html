@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ch 2 · Codes and Combinations</title>
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← chapters</a>
+  <h1>Ch 2 · Codes and Combinations <span class="muted small">(p. 7–12)</span></h1>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext" class="muted small"></div>
+</header>
+
+<main>
+
+<section class="card">
+  <p>Sending Morse is easy: look up the letter, blink its code. <b>Receiving</b> is hard: you get dots and dashes and must find the letter. This chapter finds a better way to organise the codes, and discovers something important on the way.</p>
+</section>
+
+<!-- 1. receiving is hard -->
+<section class="card" data-step="receive">
+  <h2>1 · Receiving is hard</h2>
+  <p>Your friend sends this. Find the letter in the alphabet table. Time yourself.</p>
+  <div class="center big" id="code1"></div>
+  <div class="center"><button id="start1">▶ start timer</button> <span id="timer1" class="mono">0.0 s</span></div>
+  <div class="mtable alpha" id="tab1" hidden></div>
+  <div id="fb1" class="fb center"></div>
+</section>
+
+<!-- 2. group by length: each table = previous + dot, previous + dash -->
+<section class="card" data-step="tables">
+  <h2>2 · Sort codes by length</h2>
+  <p>Forget A–Z order. Group the codes by <b>how many dots and dashes</b> they have. Press the button to build the next table.</p>
+  <div id="tabs2"></div>
+  <div class="center"><button id="next2">+ next table (1 symbol)</button></div>
+  <p class="muted small" id="note2"></p>
+</section>
+
+<!-- 3. Morse tree -->
+<section class="card" data-step="tree">
+  <h2>3 · The Morse tree</h2>
+  <p>Start on the left. Every dot goes <b>up</b>, every dash goes <b>down</b>. Where you stop is the letter.</p>
+  <svg id="tree" viewBox="0 0 340 428" width="100%"></svg>
+  <div class="center mono big" id="path3">&nbsp;</div>
+  <div class="center">
+    <button id="dot3" class="sq wide2">·</button>
+    <button id="dash3" class="sq wide2">–</button>
+    <button id="back3" class="ghost">⌫</button>
+  </div>
+  <div class="challenges"><ul id="chal3"></ul></div>
+</section>
+
+<!-- 4. powers of two -->
+<section class="card" data-step="powers">
+  <h2>4 · Powers of 2</h2>
+  <p>You don't need to write every code to know how many there are. Just multiply 2 by itself.</p>
+  <div class="center">
+    <button id="minus4" class="sq">−</button>
+    <span id="n4" class="big mono">1</span> dot/dash
+    <button id="plus4" class="sq">+</button>
+  </div>
+  <div class="center mono" id="mul4"></div>
+  <div class="center big" id="res4"></div>
+  <p class="muted small" id="note4"></p>
+</section>
+
+<!-- 5. quiz -->
+<section class="card" data-step="quiz">
+  <h2>5 · Quiz</h2>
+  <div class="q"><p>a) How many codes have <b>exactly 5</b> dots/dashes?</p>
+    <input id="q1" inputmode="numeric" placeholder="number"><button data-q="1">check</button><div id="f1" class="fb"></div></div>
+  <div class="q"><p>b) All codes of 1, 2, 3 <b>or</b> 4 symbols together: how many?</p>
+    <input id="q2" inputmode="numeric" placeholder="number"><button data-q="2">check</button><div id="f2" class="fb"></div></div>
+  <div class="q"><p>c) You flip a coin 10 times. How many different heads/tails sequences are possible?</p>
+    <input id="q3" inputmode="numeric" placeholder="number"><button data-q="3">check</button><div id="f3" class="fb"></div></div>
+</section>
+
+<section class="card done" id="donecard" hidden>
+  <h2>✅ Chapter 2 done</h2>
+  <p><i>“Morse code is said to be binary (literally meaning two by two) because the components of the code consist of only two things—a dot and a dash.”</i> (p. 12)</p>
+  <p>Next: <b>Chapter 3 · Braille and Binary Codes</b>: 6 dots → 2⁶ = 64 codes.</p>
+</section>
+
+</main>
+<script src="common.js?v=1"></script>
+<script src="c02.js?v=3"></script>
+</body>
+</html>
