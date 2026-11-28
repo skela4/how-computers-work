@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ch 8 · Relays and Gates</title>
+<link rel="stylesheet" href="style.css?v=15">
+</head>
+<body>
+<header>
+  <a href="index.html" class="back">← chapters</a>
+  <h1>Ch 8 · Relays and Gates <span class="muted small">(p. 65–90)</span></h1>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext" class="muted small"></div>
+</header>
+
+<main>
+
+<section class="card">
+  <p><i>“Reduced to its essentials, a computer is a synthesis of Boolean algebra and electricity.”</i> (p. 65) Chapter 6 gave you the logic, chapter 7 gave you the relay. Today you put them together and build <b>logic gates</b>.</p>
+</section>
+
+<!-- 1. one relay -->
+<section class="card" data-step="one">
+  <h2>1 · One relay, two contacts</h2>
+  <p>Switch <b>A</b> powers the magnet. The metal bar normally rests <b>up</b>; the magnet pulls it <b>down</b>. You choose which contact feeds the bulb.</p>
+  <svg id="sv1" class="circ" viewBox="0 0 340 120"></svg>
+  <div class="tabs center2"><button id="no1" class="tab sel">lower contact</button><button id="nc1" class="tab">upper contact</button></div>
+  <div class="center"><button id="a1">switch A: off</button></div>
+  <table class="tt" id="tt1"></table>
+  <div id="fb1" class="fb center"></div>
+</section>
+
+<!-- 2. two relays -->
+<section class="card" data-step="two">
+  <h2>2 · Wire two relays: discover 4 gates</h2>
+  <p>Pick a wiring and a contact, then try all 4 settings of A and B. Each combination you finish gets a name.</p>
+  <div class="tabs center2"><button id="ser2" class="tab sel">in a row</button><button id="par2" class="tab">side by side</button></div>
+  <div class="tabs center2"><button id="no2" class="tab sel">lower contacts</button><button id="nc2" class="tab">upper contacts</button></div>
+  <svg id="sv2" class="circ" viewBox="0 0 340 160"></svg>
+  <div class="center"><button id="a2">A: off</button> <button id="b2">B: off</button></div>
+  <table class="tt" id="tt2"></table>
+  <div id="fb2" class="fb center"></div>
+  <div id="found2" class="gates"></div>
+</section>
+
+<!-- 3. dream kitty -->
+<section class="card" data-step="kitty">
+  <h2>3 · The Dream Kitty machine, made of gates</h2>
+  <p>Back to the pet shop. Now the cat is described by 5 switches (the <b>input</b>) and the bulb says yes or no (the <b>output</b>). Yellow wires carry a 1. Explore.</p>
+  <div id="panel3" class="panel"></div>
+  <svg id="sv3" class="circ" viewBox="0 0 340 250"></svg>
+  <div class="mono small center">(N × ((M × (W + T)) + (F × NOT W))) + B</div>
+  <div class="challenges"><ul id="chal3"></ul></div>
+</section>
+
+<!-- 4. NAND does everything -->
+<section class="card" data-step="nand">
+  <h2>4 · One gate to build them all</h2>
+  <p>If you could keep only one gate, keep <b>NAND</b>: you can wire NANDs into every other gate. Choose what each input connects to.</p>
+  <h3 class="small">Puzzle 1 · make NOT A from one NAND</h3>
+  <svg id="sv4a" class="circ" viewBox="0 0 340 80"></svg>
+  <div class="center small">top input: <span id="p4a1" class="tabs inline"></span></div>
+  <div class="center small">bottom input: <span id="p4a2" class="tabs inline"></span></div>
+  <table class="tt" id="tt4a"></table>
+  <h3 class="small">Puzzle 2 · make AND from two NANDs</h3>
+  <svg id="sv4b" class="circ" viewBox="0 0 340 90"></svg>
+  <div class="center small">top input: <span id="p4b1" class="tabs inline"></span></div>
+  <div class="center small">bottom input: <span id="p4b2" class="tabs inline"></span></div>
+  <table class="tt" id="tt4b"></table>
+  <div id="fb4" class="fb center"></div>
+</section>
+
+<!-- 5. quiz -->
+<section class="card" data-step="quiz">
+  <h2>5 · Quiz</h2>
+  <div id="quiz5"></div>
+</section>
+
+<section class="card done" id="donecard" hidden>
+  <h2>✅ Chapter 8 done</h2>
+  <p>You now have the 6 basic gates: buffer, NOT, AND, OR, NAND, NOR. From here on the book stops drawing relays and just uses gate symbols, but every gate is still relays inside.</p>
+  <p>The next big project is <i>“a digital adding machine implemented entirely with logic gates”</i> (p. 90). First, back to school to learn to count. Next: <b>Chapter 9 · Our Ten Digits</b>.</p>
+</section>
+
+</main>
+<script src="common.js?v=1"></script>
+<script src="c08.js?v=1"></script>
+</body>
+</html>

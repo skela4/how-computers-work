@@ -140,3 +140,17 @@ label input[type=range] { width:100%; display:block; margin:4px 0 10px; }
 .tt { margin:8px auto; border-collapse:collapse; font-family:monospace; font-size:16px; }
 .tt th, .tt td { padding:4px 16px; border-bottom:1px solid #333; text-align:center; }
 .tt tr.cur td { background:#2a2610; }
+
+/* chapter 8: gates, control panel */
+.gates { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:6px; }
+.gates .small { width:100%; }
+.gatechip { display:flex; align-items:center; gap:4px; background:#1e1e1e; border:1px solid #3a3a3a; border-radius:8px; padding:2px 8px 2px 2px; }
+.fb svg { vertical-align:middle; }
+.panel { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0; }
+.panel button { padding:8px 10px; font-size:14px; }
+.panel button.sel { background:var(--yel); color:#000; }
+.row3 { width:100%; text-align:center; }
+.tabs.inline { display:inline-flex; gap:4px; margin:3px 0; }
+.tabs.inline .tab { padding:5px 10px; font-size:14px; }
+.okc { color:#8fd17a; } .noc { color:#fc6255; }
+h3.small { margin:14px 0 2px; color:var(--blu); }
