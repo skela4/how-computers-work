@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ch 5 · Communicating Around Corners</title>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <header>
@@ -17,64 +17,66 @@
 <main>
 
 <section class="card">
-  <p>You're 12. Your best friend moved away. Your new best friend lives <b>next door</b>, but the windows don't face each other: flashlights can't work. Unless… you take the flashlight apart and make the <b>wires longer</b>.</p>
+  <p>Your friend lives next door, but you can't see each other's windows, so flashlight blinks don't work. Idea: make the flashlight's <b>wires very long</b>. Bulb at their house, battery and switch at yours.</p>
+  <p class="big2 center">❓ How far can a blink travel on a wire?</p>
+  <p class="muted small">Four pictures answer it. The last one leads straight to the relay huts from chapter 7.</p>
 </section>
 
-<!-- 1. one-way -->
-<section class="card" data-step="one">
-  <h2>1 · A flashlight with long wires</h2>
-  <p>Battery and switch at <b>your</b> house, bulb at your <b>friend's</b>. Two wires hop over the fence. <b>Hold</b> the switch to blink.</p>
-  <svg id="sv1" class="circ" viewBox="0 0 340 200"></svg>
+<!-- 1. the loop -->
+<section class="card" data-step="loop">
+  <h2>1 · Electricity needs a way back</h2>
+  <p>One wire goes to your friend's bulb. <b>Hold</b> the switch… then fix it.</p>
+  <svg id="sv1" class="circ" viewBox="0 0 340 190"></svg>
   <div class="center"><button id="key1" class="key">hold your switch</button></div>
-  <div class="center muted small" id="cnt1"></div>
+  <div class="center"><button id="fix1">🔌 add a wire back</button></div>
+  <div id="fb1" class="fb center"></div>
 </section>
 
-<!-- 2. two-way, then common -->
-<section class="card" data-step="two">
-  <h2>2 · Talk both ways, with fewer wires</h2>
-  <p>Add a second circuit so your friend can answer. Then share one wire between both circuits: that shared wire is called the <b>common</b>.</p>
-  <svg id="sv2" class="circ" viewBox="0 0 340 230"></svg>
-  <div class="tabs center2"><button id="m2a" class="tab sel">4 wires</button><button id="m2b" class="tab">3 wires (common)</button></div>
-  <div class="center"><button id="you2">your switch: off</button> <button id="fr2">friend's switch: off</button></div>
-  <div class="challenges"><ul id="chal2"></ul></div>
+<!-- 2. share -->
+<section class="card" data-step="share">
+  <h2>2 · Two loops can share the way back</h2>
+  <p>Your friend wants to answer, so there's a second loop: <b style="color:#58c4dd">yours in blue</b>, <b style="color:#ff9f43">theirs in orange</b>. Each has its own wire back… do they need two?</p>
+  <svg id="sv2" class="circ" viewBox="0 0 340 235"></svg>
+  <div class="center"><button id="you2" class="key half">hold: you send</button><button id="fr2" class="key half">hold: friend sends</button></div>
+  <div class="center"><button id="mrg2">🤝 share one wire back</button></div>
+  <div id="fb2" class="fb center"></div>
 </section>
 
-<!-- 3. the earth as a wire -->
-<section class="card" data-step="earth">
-  <h2>3 · Use the Earth as a wire</h2>
-  <p>The Earth is a giant conductor. Bury a copper pole at each house and the ground replaces a wire. Only <b>1 wire</b> crosses the fence now. Try both batteries.</p>
-  <svg id="sv3" class="circ" viewBox="0 0 340 220"></svg>
-  <div class="tabs center2"><button id="lo3" class="tab sel">flashlight battery 1.5 V</button><button id="hi3" class="tab">big battery 100 V</button></div>
-  <div class="center"><button id="sw3">switch: off</button></div>
+<!-- 3. ground -->
+<section class="card" data-step="ground">
+  <h2>3 · The ground can be the way back</h2>
+  <p>The Earth itself conducts electricity. Push a copper pole into the ground at each house and the dirt becomes the wire back. Then just <b>one wire</b> crosses the fence.</p>
+  <svg id="sv3" class="circ" viewBox="0 0 340 215"></svg>
+  <div class="tabs center2"><button id="w3" class="tab sel">wire back</button><button id="g3" class="tab">🌍 ground back</button></div>
+  <div class="tabs center2"><button id="b3s" class="tab sel">🔋 small battery</button><button id="b3b" class="tab">🔋🔋🔋 big battery</button></div>
   <div id="fb3" class="fb center"></div>
 </section>
 
-<!-- 4. how far -->
-<section class="card" data-step="far">
-  <h2>4 · How far can the wire go?</h2>
-  <p>Wire isn't perfect: the longer it is, the more it slows the flow (like a longer, thinner pipe). Move your friend farther away.</p>
-  <div class="center"><span class="flash" id="bulb4"></span></div><div class="center muted small">your friend's bulb</div>
-  <label class="small">distance: <b id="dv4"></b><input id="dist4" type="range" min="0" max="6" step="1" value="0"></label>
-  <div class="tabs center2"><button id="thin4" class="tab sel">thin wire</button><button id="thick4" class="tab">thick wire</button></div>
-  <div class="tabs center2"><button id="lowv4" class="tab sel">3 V flashlight</button><button id="highv4" class="tab">high voltage + house bulb</button></div>
-  <div class="center" id="out4"></div>
+<!-- 4. distance -->
+<section class="card" data-step="distance">
+  <h2>4 · Long wires get tired</h2>
+  <p>A wire slows the flow a little at every step. Watch the yellow <b>fade</b> along the wire as your friend moves away.</p>
+  <svg id="sv4" class="circ" viewBox="0 0 340 150"></svg>
+  <label class="small">friend lives: <b id="dv4"></b><input id="dist4" type="range" min="0" max="7" step="1" value="0"></label>
+  <div class="center"><button id="hm4">− hut</button><button id="hp4">+ relay hut</button></div>
+  <div id="out4" class="fb center"></div>
   <div class="challenges"><ul id="chal4"></ul></div>
 </section>
 
 <!-- 5. quiz -->
-<section class="card" data-step="quiz">
+<section class="card" data-step="check">
   <h2>5 · Quiz</h2>
   <div id="quiz5"></div>
 </section>
 
 <section class="card done" id="donecard" hidden>
   <h2>✅ Chapter 5 done</h2>
-  <p>Wires let you send messages around corners and far away… but not <i>too</i> far: <i>“At most, the limit for a working system according to this scheme was a couple of hundred miles.”</i> (p. 39)</p>
-  <p>The fix is <i>“a simple and humble device, but one from which entire computers can be built.”</i> Next: <b>Chapter 6 · Logic with Switches</b>.</p>
+  <p>A loop needs a way back. Loops can share it, and the Earth can be it. But a wire only carries a blink a few hundred miles: <i>“At most, the limit for a working system according to this scheme was a couple of hundred miles.”</i> (p. 39)</p>
+  <p>The fix is the relay hut that re-sends the blink with fresh power: chapter 7.</p>
 </section>
 
 </main>
 <script src="common.js?v=1"></script>
-<script src="c05.js?v=1"></script>
+<script src="c05.js?v=2"></script>
 </body>
 </html>

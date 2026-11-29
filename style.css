@@ -164,3 +164,7 @@ h3.small { margin:14px 0 2px; color:var(--blu); }
 
 /* 3D link */
 .btn3d { display:inline-block; margin:6px 0; padding:8px 14px; border-radius:10px; background:#1d2a33; border:1px solid var(--blu); color:var(--blu); text-decoration:none; font-size:15px; }
+
+/* ch5 v2 */
+.key.half { width:46%; height:70px; font-size:15px; margin:6px 2% 0; }
+button:disabled { opacity:.4; }
