@@ -168,14 +168,90 @@ function legIK(leg, dx, dy) {
   leg.thigh.rotation.z = t1 + Math.PI / 2;             // meshes hang along −y by default
   leg.knee.rotation.z = t2 - t1;
 }
-// stand: feet under the hips (front slightly ahead), resting on the floor
-function stand() {
-  for (const leg of Object.values(legs)) {
-    const hipY = body.position.y + leg.hip.position.y;
-    legIK(leg, leg.front ? 0.03 : -0.02, -(hipY - FOOT_R));
+/* ===== gaits =====
+   Treadmill: the dog stays at the origin and the floor scrolls back at the dog's speed.
+   Each leg follows the gait clock with its own phase offset. Stance (foot on the floor): the foot slides back
+   exactly with the floor, so it doesn't skid. Swing: the foot lifts and swings forward to the next landing spot.
+   duty = share of the cycle each foot spends on the floor. */
+const GAITS = {
+  stand:  { name: "Alert stand",          v: 0,    f: 1.0, duty: 1,    lift: 0,    bob: 0,     bobN: 2, pitch: 0,     crouch: 0,     off: { FL: 0, FR: 0, RL: 0, RR: 0 } },
+  walk:   { name: "4-beat walk",          v: 0.55, f: 1.1, duty: 0.75, lift: 0.07, bob: 0.006, bobN: 2, pitch: 0.015, crouch: 0,     off: { RL: 0, FL: 0.25, RR: 0.5, FR: 0.75 } },
+  trot:   { name: "2-beat diagonal trot", v: 1.3,  f: 2.1, duty: 0.5,  lift: 0.09, bob: 0.014, bobN: 2, pitch: 0.02,  crouch: -0.01, off: { FL: 0, RR: 0, FR: 0.5, RL: 0.5 } },
+  gallop: { name: "Rotary gallop",        v: 2.7,  f: 2.2, duty: 0.36, lift: 0.16, bob: 0.035, bobN: 1, pitch: 0.14,  crouch: -0.05, off: { RL: 0, RR: 0.12, FR: 0.45, FL: 0.57 } },
+};
+const BODY_Y = 0.70, MASS = 55, G = 9.81;
+const NEUTRAL = { FL: 0.03, FR: 0.03, RL: -0.02, RR: -0.02 };
+const clock = { stand: 0, walk: 0, trot: 0, gallop: 0 };
+let gait = "stand", prev = "stand", blend = 1, timeScale = 1, travelled = 0;
+const ease = s => s * s * (3 - 2 * s);
+
+// one gait's pose at its current clock: foot targets (dog frame) + body bob/pitch + speed
+function pose(gk) {
+  const g = GAITS[gk], ph = clock[gk];
+  const S = g.v * g.duty / g.f;                  // step length (how far the floor moves during one stance)
+  const feet = {}, stance = {};
+  for (const [n, leg] of Object.entries(legs)) {
+    const p = (ph + g.off[n]) % 1;
+    let x, y = 0;
+    if (p < g.duty || g.duty >= 1) { x = S / 2 - S * (g.duty >= 1 ? 0.5 : p / g.duty); stance[n] = 1; }
+    else { const s = (p - g.duty) / (1 - g.duty); x = -S / 2 + S * ease(s); y = g.lift * Math.sin(Math.PI * s); stance[n] = 0; }
+    feet[n] = [leg.hx + NEUTRAL[n] + x, FOOT_R + y, leg.hz + Math.sign(leg.hz) * 0.06];
   }
+  const w = 2 * Math.PI * g.bobN * ph;
+  return { feet, stance, v: g.v, y: BODY_Y + g.crouch + g.bob * Math.cos(w), pitch: g.pitch * Math.sin(2 * Math.PI * ph),
+           acc: -g.bob * (2 * Math.PI * g.bobN * g.f) ** 2 * Math.cos(w) };
 }
-stand();
+
+/* calibration floor: lines across the path, scrolled with the treadmill, faded at the edges */
+const SP = 0.25, floorLines = new THREE.Group(); scene.add(floorLines);
+{
+  const pos = [], col = [], bg = new THREE.Color(0xe7e7e3), ink = new THREE.Color(0x9a9a94);
+  for (let x = -3; x <= 3 + 1e-6; x += SP) for (let k = 0; k < 2; k++) {
+    pos.push(x, 0.001, k ? 0.9 : -0.9);
+    const c = bg.clone().lerp(ink, Math.max(0, 1 - Math.abs(x) / 2.6)); col.push(c.r, c.g, c.b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  floorLines.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true })));
+}
+
+const tmp = new THREE.Vector3();
+let telem = { v: 0, pitch: 0, force: MASS * G, stance: { FL: 1, FR: 1, RL: 1, RR: 1 } };
+function step(dt) {
+  for (const k in clock) clock[k] = (clock[k] + dt * GAITS[k].f) % 1;
+  blend = Math.min(1, blend + dt / 0.5);
+  const A = pose(gait), B = blend < 1 ? pose(prev) : null, w = ease(blend);
+  const mix = (a, b) => B ? b + (a - b) * w : a;
+  const v = mix(A.v, B?.v), y = mix(A.y, B?.y), pitch = mix(A.pitch, B?.pitch), acc = mix(A.acc, B?.acc);
+  body.position.y = y; body.rotation.z = pitch;
+  // head stays steadier than the body; tail swings; turret recoils a little with the pitch
+  neck.rotation.z = 0.5 - pitch * 0.8;
+  tail.rotation.z = -0.55 + 0.25 * Math.sin(2 * Math.PI * clock[gait] * (gait === "walk" ? 1 : 2)) * Math.min(1, v);
+  dog.updateMatrixWorld(true);
+  for (const [n, leg] of Object.entries(legs)) {
+    const fa = A.feet[n], fb = B?.feet[n];
+    tmp.set(mix(fa[0], fb?.[0]), mix(fa[1], fb?.[1]), mix(fa[2], fb?.[2]));
+    leg.hip.worldToLocal(tmp);
+    legIK(leg, tmp.x, tmp.y);
+  }
+  travelled += v * dt;
+  floorLines.position.x = -(travelled % SP);
+  const st = w > 0.5 ? A.stance : B.stance, nst = Object.values(st).reduce((s, x) => s + x, 0);
+  telem = { v, pitch, force: Math.max(0, MASS * (G + acc)), stance: st, nst };
+}
+step(0);
+
+const gaitBtns = document.querySelectorAll("#gaits button");
+document.getElementById("gaits").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.g === gait) return;
+  prev = gait; gait = b.dataset.g; blend = 0;
+  gaitBtns.forEach(x => x.classList.toggle("on", x === b));
+};
+document.getElementById("speed").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  timeScale = +b.dataset.s;
+  document.querySelectorAll("#speed button").forEach(x => x.classList.toggle("on", x === b));
+};
 
 /* camera views + fit to screen */
 const VIEWS = { "34": new THREE.Vector3(1.2, 0.55, 1.6), side: new THREE.Vector3(0, 0.15, 1), front: new THREE.Vector3(1, 0.2, 0.001), top: new THREE.Vector3(0.001, 1, 0.2) };
@@ -202,23 +278,27 @@ document.getElementById("cams").onclick = e => {
 const specEl = document.getElementById("spec");
 let fps = 0, frames = 0, lastFps = performance.now();
 function spec() {
-  const tris = renderer.info.render.triangles;
-  const rows = [["Joints", "12 (4 × 3)"], ["Parts", parts], ["Triangles", tris.toLocaleString("en")], ["Frame rate", fps ? fps + " fps" : "—"],
-    ["Leg", `${L1 * 100 | 0} + ${L2 * 100 | 0} cm`], ["Shoulder height", "0.70 m"], ["Gait", "Stand"], ["Status", "Idle"]];
+  const tris = renderer.info.render.triangles, t = telem;
+  const feet = ["FL", "FR", "RL", "RR"].map(n => `<i class="ft${t.stance[n] ? " on" : ""}">${n}</i>`).join("");
+  const rows = [["Gait cycle", GAITS[gait].name], ["Velocity", t.v.toFixed(2) + " m/s"],
+    ["Spine pitch", (t.pitch * 180 / Math.PI >= 0 ? "+" : "") + (t.pitch * 180 / Math.PI).toFixed(1) + "°"], ["Ground force", Math.round(t.force) + " N"],
+    ["Footfall", feet], ["Joints", "12 (4 × 3)"], ["Triangles", tris.toLocaleString("en")], ["Frame rate", fps ? fps + " fps" : "—"]];
   specEl.innerHTML = rows.map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
 }
-
+let lastSpec = 0, lastT = performance.now();
 function frame(now) {
   if (fly) {
     fly.t = Math.min(1, (now - (fly.t0 ??= now)) / 600); const e = fly.t * fly.t * (3 - 2 * fly.t);
     camera.position.lerpVectors(fly.from, fly.to, e); if (fly.t >= 1) fly = null;
   }
+  step(Math.min(0.05, (now - lastT) / 1000) * timeScale); lastT = now;
   controls.update();
   renderer.render(scene, camera);
   frames++;
-  if (now - lastFps > 1000) { fps = Math.round(frames * 1000 / (now - lastFps)); frames = 0; lastFps = now; spec(); }
+  if (now - lastFps > 1000) { fps = Math.round(frames * 1000 / (now - lastFps)); frames = 0; lastFps = now; }
+  if (now - lastSpec > 150) { lastSpec = now; spec(); }
   requestAnimationFrame(frame);
 }
 spec();
 requestAnimationFrame(frame);
-window.__dog = { camera, controls, legs, body, renderer, key };
+window.__dog = { camera, controls, legs, body, renderer, key, get telem() { return telem; }, get gait() { return gait; }, step };

@@ -35,6 +35,8 @@
   .tabs button b { display:block; font-size:9px; font-weight:400; }
   .tabs button.on { color:var(--ink); box-shadow:inset 0 2px 0 var(--ink); }
   .tabs button:disabled { opacity:.45; }
+  .ft { font-style:normal; display:inline-block; width:22px; text-align:center; margin-left:2px; border:1px solid var(--ink); font-size:9px; color:var(--ink); }
+  .ft.on { background:var(--ink); color:var(--bg); }
   .note { margin-top:14px; color:var(--mut); font-size:10px; }
   a { color:inherit; }
   @media (min-width:800px) { .grid { grid-template-columns:repeat(4,1fr); } .stage { height:62vh; } }
@@ -61,10 +63,13 @@
 
   <div class="grid up" id="spec"></div>
 
-  <div class="tabs up">
-    <button disabled><b>01</b>Stand</button><button disabled><b>02</b>Walk</button><button disabled><b>03</b>Trot</button><button disabled><b>04</b>Gallop</button>
+  <div class="tabs up" id="gaits">
+    <button data-g="stand" class="on"><b>01</b>Stand</button><button data-g="walk"><b>02</b>Walk</button><button data-g="trot"><b>03</b>Trot</button><button data-g="gallop"><b>04</b>Gallop</button>
   </div>
-  <p class="note up">Step 1 / 3 · body only · gaits arrive in step 2 · <a href="index.html">← course</a></p>
+  <div class="tabs up" id="speed">
+    <button data-s="0.25"><b>×</b>0.25 slow-mo</button><button data-s="1" class="on"><b>×</b>1 real time</button>
+  </div>
+  <p class="note up">Step 2 / 3 · gaits · the floor lines move like a treadmill: feet on the ground move with them, so nothing slides · <a href="index.html">← course</a></p>
 </div>
 <script type="module" src="robot-dog.js?v=1"></script>
 </body>
