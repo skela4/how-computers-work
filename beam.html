@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BEAM · Unit 04</title>
+<style>
+  :root { --bg:#e7e7e3; --ink:#161616; --mut:#8a8a85; --line:#c9c9c3; --acc:#b6e01f; }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--ink);
+    font:12px/1.35 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.04em; }
+  .up { text-transform:uppercase; }
+  .sheet { position:relative; height:100vh; height:100dvh; max-width:900px; margin:auto; display:flex; flex-direction:column;
+    padding:max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .sheet::before, .sheet::after, .stage::before, .stage::after { content:""; position:absolute; width:12px; height:12px; border-color:var(--ink); border-style:solid; pointer-events:none; }
+  .sheet::before { top:6px; left:6px; border-width:1px 0 0 1px; }
+  .sheet::after { top:6px; right:6px; border-width:1px 1px 0 0; }
+  .stage::before { bottom:0; left:0; border-width:0 0 1px 1px; }
+  .stage::after { bottom:0; right:0; border-width:0 1px 1px 0; }
+  .meta { display:flex; justify-content:space-between; color:var(--mut); font-size:9px; }
+  .meta a { color:inherit; }
+  h1 { font:700 clamp(30px, 11vw, 46px)/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.02em; margin:4px 0 1px; }
+  .sub { font-size:9px; letter-spacing:.16em; color:#55554f; }
+  .stage { position:relative; flex:1 1 auto; min-height:180px; margin-top:4px; touch-action:none; }
+  .stage canvas { position:absolute; inset:0; display:block; width:100% !important; height:100% !important; }
+  .flow { position:absolute; z-index:1; left:4px; top:4px; font-size:9px; color:#55554f; pointer-events:none; line-height:1.5; background:rgba(231,231,227,.85); padding:0 3px; }
+  .flow b { color:var(--ink); font-weight:400; } .flow b.on { background:var(--acc); }
+  .hint { position:absolute; z-index:1; left:50%; transform:translateX(-50%); bottom:4px; white-space:nowrap; padding:0 4px; background:rgba(231,231,227,.85); font-size:9px; color:var(--mut); pointer-events:none; }
+  .grid { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:0 14px; border-top:1px solid var(--ink); padding-top:2px; }
+  .row { display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid var(--line); padding:3px 0; font-size:10px; white-space:nowrap; }
+  .row span:first-child { color:var(--mut); }
+  .row .hi { background:var(--acc); padding:0 3px; }
+  .task { flex:none; font-size:9px; padding:4px 0; color:#55554f; min-height:2.9em; }
+  .task b { color:var(--ink); font-weight:400; }
+  .tabs { flex:none; display:flex; border-top:1px solid var(--ink); }
+  .tabs + .tabs { border-top-color:var(--line); }
+  .tabs button { flex:1 1 0; background:none; border:0; border-right:1px solid var(--line); padding:6px 4px; font:inherit; font-size:10px; color:#5d5d58; text-align:left; text-transform:uppercase; }
+  .tabs button:last-child { border-right:0; }
+  .tabs button b { display:block; font-size:8px; font-weight:400; }
+  .tabs button.on { color:var(--ink); box-shadow:inset 0 2px 0 var(--ink); }
+  #sw { flex:1.4 1 0; background:var(--ink); color:var(--bg); user-select:none; -webkit-user-select:none; touch-action:none; }
+  #sw.down { background:var(--acc); color:var(--ink); }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="sheet">
+  <div class="meta up"><span>Archive 004 · Serial 1899 · <a href="c04.html">← Ch 4</a></span><span><a href="relay3d.html">CLICK →</a></span></div>
+  <h1>BEAM</h1>
+  <div class="sub up">Unit 04 · Flashlight · one loop</div>
+  <div class="stage" id="view">
+    <div class="flow up"><b id="fS">Switch</b> → <b id="fL">Loop closed</b> → <b id="fB">Bulb</b></div>
+    <div class="hint up">Drag to turn · pinch to zoom</div>
+  </div>
+  <div class="grid up" id="spec"></div>
+  <div class="task up" id="task"></div>
+  <div class="tabs" id="mode">
+    <button id="flip"><b>01 battery 2</b>Flip it</button><button id="xray" class="on"><b>02 case</b>X-ray</button><button id="sw"><b>Switch</b>Turn ON</button>
+  </div>
+  <div class="tabs" id="cams">
+    <button data-v="34" class="on"><b>03</b>3/4</button><button data-v="side"><b>04</b>Side</button><button data-v="front"><b>05</b>Front</button><button id="lab" class="on"><b>06</b>Labels</button><button id="slow"><b>07</b>Slow</button>
+  </div>
+</div>
+<script type="module" src="beam.js?v=1"></script>
+</body>
+</html>
