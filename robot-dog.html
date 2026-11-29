@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>K-9 · Unit 01</title>
+<style>
+  :root { --bg:#e7e7e3; --ink:#161616; --mut:#8a8a85; --line:#c9c9c3; --acc:#b6e01f; }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  html, body { background:var(--bg); color:var(--ink); font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.04em; }
+  .up { text-transform:uppercase; }
+  .sheet { position:relative; max-width:1100px; margin:auto; padding:18px 16px 40px; }
+  /* blueprint corner marks */
+  .sheet::before, .sheet::after, .stage::before, .stage::after { content:""; position:absolute; width:14px; height:14px; border-color:var(--ink); border-style:solid; pointer-events:none; }
+  .sheet::before { top:8px; left:8px; border-width:1px 0 0 1px; }
+  .sheet::after { top:8px; right:8px; border-width:1px 1px 0 0; }
+  .stage::before { bottom:-6px; left:-8px; border-width:0 0 1px 1px; }
+  .stage::after { bottom:-6px; right:-8px; border-width:0 1px 1px 0; }
+  .meta { display:flex; justify-content:space-between; color:var(--mut); font-size:10px; }
+  h1 { font:700 46px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.02em; margin:10px 0 2px; }
+  .sub { font-size:11px; letter-spacing:.18em; }
+  .stage { position:relative; height:44vh; min-height:300px; margin:10px 0 0; touch-action:none; }
+  .stage canvas { display:block; width:100% !important; height:100% !important; }
+  .side { position:absolute; left:-2px; top:50%; transform:translate(-50%,-50%) rotate(-90deg); white-space:nowrap; font-size:9px; color:var(--mut); letter-spacing:.2em; pointer-events:none; }
+  .cross { position:absolute; width:11px; height:11px; pointer-events:none; }
+  .cross::before, .cross::after { content:""; position:absolute; background:var(--mut); }
+  .cross::before { left:5px; top:0; width:1px; height:11px; } .cross::after { top:5px; left:0; height:1px; width:11px; }
+  .hint { margin-top:10px; text-align:center; font-size:10px; color:var(--mut); pointer-events:none; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; border-top:1px solid var(--ink); margin-top:14px; padding-top:10px; }
+  .row { display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:5px 0; font-size:11px; }
+  .row span:first-child { color:var(--mut); }
+  .tabs { display:flex; flex-wrap:wrap; gap:0; margin-top:14px; border-top:1px solid var(--ink); }
+  .tabs button { flex:1 1 25%; background:none; border:0; border-right:1px solid var(--line); padding:10px 4px; font:inherit; font-size:11px; color:#5d5d58; text-align:left; }
+  .tabs button:last-child { border-right:0; }
+  .tabs button b { display:block; font-size:9px; font-weight:400; }
+  .tabs button.on { color:var(--ink); box-shadow:inset 0 2px 0 var(--ink); }
+  .tabs button:disabled { opacity:.45; }
+  .note { margin-top:14px; color:var(--mut); font-size:10px; }
+  a { color:inherit; }
+  @media (min-width:800px) { .grid { grid-template-columns:repeat(4,1fr); } .stage { height:62vh; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<div class="sheet">
+  <div class="meta up"><span>Archive 001 · Serial 40917</span><span>WebGL kinematics</span></div>
+  <h1>K-9</h1>
+  <div class="sub up">Unit 01 · Electromagnetic hound</div>
+
+  <div class="stage" id="stage">
+    <div class="cross" style="left:6%;top:12%"></div><div class="cross" style="right:6%;top:12%"></div>
+  </div>
+  <div class="hint up">1 finger: orbit · 2 fingers: zoom · 12-joint quadruped</div>
+
+  <div class="tabs up" id="cams">
+    <button data-v="34" class="on"><b>01</b>3/4 view</button>
+    <button data-v="side"><b>02</b>Side</button>
+    <button data-v="front"><b>03</b>Front</button>
+    <button data-v="top"><b>04</b>Top</button>
+  </div>
+
+  <div class="grid up" id="spec"></div>
+
+  <div class="tabs up">
+    <button disabled><b>01</b>Stand</button><button disabled><b>02</b>Walk</button><button disabled><b>03</b>Trot</button><button disabled><b>04</b>Gallop</button>
+  </div>
+  <p class="note up">Step 1 / 3 · body only · gaits arrive in step 2 · <a href="index.html">← course</a></p>
+</div>
+<script type="module" src="robot-dog.js?v=1"></script>
+</body>
+</html>
