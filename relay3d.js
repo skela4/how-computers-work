@@ -9,9 +9,9 @@ renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 view.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x101418);
+scene.background = new THREE.Color(0xe7e7e3);
 scene.scale.z = -1;   // mirror front/back so button A (input) faces the viewer
-const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
 const HOME_DIR = new THREE.Vector3(0, 0.95, 1).normalize(), TARGET = new THREE.Vector3(0.3, 1.6, 0);
 let HOME = HOME_DIR.clone().multiplyScalar(20).add(TARGET);
 camera.position.copy(HOME);
@@ -19,15 +19,15 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(TARGET); controls.enableDamping = true; controls.enablePan = false;
 controls.minDistance = 6; controls.maxDistance = 45; controls.maxPolarAngle = Math.PI * 0.49;
 
-scene.add(new THREE.HemisphereLight(0xdde8ff, 0x665544, 2.0));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(5, 12, -8);   // z is mirrored below, so this lights the front scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a968c, 1.8));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(5, 12, -8); scene.add(sun);   // z is mirrored, so this lights the front
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.2, ...o });
 const IRON = mat(0x8a9099, { metalness: 0.7, roughness: 0.35 }), BRASS = mat(0xc9a050, { metalness: 0.8, roughness: 0.3 });
 const add = (geo, m, x = 0, y = 0, z = 0, parent = scene) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
 
 /* board */
-add(new THREE.BoxGeometry(15, 0.5, 8), mat(0x6b4a2c, { roughness: 0.9, metalness: 0 }), 0.2, -0.25, 0.1);
+add(new THREE.BoxGeometry(15, 0.5, 8), mat(0xd3d1ca, { roughness: 0.8, metalness: 0 }), 0.2, -0.25, 0.1);
 
 /* coil: iron core + copper helix */
 add(new THREE.CylinderGeometry(0.6, 0.6, 3, 24), IRON, 0, 1.5, 0);
@@ -39,7 +39,7 @@ const COPPER = mat(0xb8662e, { metalness: 0.8, roughness: 0.35, emissive: 0x0000
 add(new THREE.TubeGeometry(new Helix(0.82, 2.4, 12), 400, 0.1, 8), COPPER, 0, 0.3, 0);
 // field lines (visible only while the coil is on)
 const field = new THREE.Group(); scene.add(field);
-const FIELD = new THREE.MeshBasicMaterial({ color: 0xffd43b, transparent: true, opacity: 0 });
+const FIELD = new THREE.MeshBasicMaterial({ color: 0x7fa10f, transparent: true, opacity: 0 });
 for (let i = 0; i < 4; i++) { const t = add(new THREE.TorusGeometry(1.8, 0.03, 6, 60), FIELD, 0, 1.6, 0, field); t.scale.set(0.75, 1.25, 1); t.rotation.y = i * Math.PI / 4; }
 
 /* pivot post + arm (iron bar), pivot at (-3, 3.6, 0) */
@@ -87,7 +87,7 @@ const bulb = add(new THREE.SphereGeometry(0.85, 32, 24), GLASS, 5.8, 2.0, 0);
 const lampLight = new THREE.PointLight(0xffd43b, 0, 12); lampLight.position.set(5.8, 2.2, 0); scene.add(lampLight);
 
 /* wires */
-const WIRE_OFF = 0x5a5a5a, WIRE_ON = 0xffd43b;
+const WIRE_OFF = 0x3a3a38, WIRE_ON = 0xb6e01f;
 function wire(pts) {
   const path = new THREE.CurvePath();
   const v = pts.map(p => new THREE.Vector3(...p));
@@ -111,7 +111,7 @@ const OUT_RET = wire([[6.5, Y, 0], [7.3, Y, 0], [7.3, Y, 3.6], [-6, Y, 3.6], [-6
 
 /* moving dots: electrons along live paths. Even spacing, speed far below half the spacing per frame. */
 const DOT_GAP = 0.7, DOT_SPEED = 1.4;
-const dotMat = new THREE.MeshBasicMaterial({ color: 0xfff3a0 });
+const dotMat = new THREE.MeshBasicMaterial({ color: 0x161616 });
 const dotGeo = new THREE.SphereGeometry(0.09, 8, 6);
 const pool = []; let used = 0;
 function dot(p) { if (used >= pool.length) { const m = new THREE.Mesh(dotGeo, dotMat); scene.add(m); pool.push(m); } const m = pool[used++]; m.visible = true; m.position.copy(p); }
@@ -122,26 +122,27 @@ function dotsAlong(w, t) {
 
 /* labels (sprites) */
 const labels = new THREE.Group(); scene.add(labels);
-function label(text, x, y, z, color = "#e8eef2") {
+function label(text, x, y, z, color = "#161616") {
+  text = text.toUpperCase();
   const c = document.createElement("canvas"), g = c.getContext("2d"), fs = 44;
-  g.font = `600 ${fs}px system-ui, sans-serif`;
+  g.font = `500 ${fs}px ui-monospace, Menlo, monospace`;
   const w = Math.ceil(g.measureText(text).width) + 28; c.width = w; c.height = fs + 22;
-  g.font = `600 ${fs}px system-ui, sans-serif`;
-  g.fillStyle = "rgba(16,20,24,.78)"; g.beginPath(); g.roundRect(0, 0, w, c.height, 14); g.fill();
+  g.font = `500 ${fs}px ui-monospace, Menlo, monospace`;
+  g.fillStyle = "rgba(231,231,227,.9)"; g.fillRect(0, 0, w, c.height); g.strokeStyle = "#161616"; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, c.height - 3);
   g.fillStyle = color; g.textBaseline = "middle"; g.fillText(text, 14, c.height / 2 + 2);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-  s.scale.set(w / 125, c.height / 125, 1); s.position.set(x, y, z); s.renderOrder = 10; labels.add(s);
+  s.scale.set(w / 105, c.height / 105, 1); s.position.set(x, y, z); s.renderOrder = 10; labels.add(s);
 }
-label("button A", -3.5, 0.2, -4.3, "#ff9a9a");
+label("button A", -3.5, 0.2, -4.3);
 label("battery 1", -6, 3.0, -2.5);
 label("battery 2", -6, 3.0, 2.5);
-label("coil = magnet", -0.4, 0.3, -2.0, "#f0b070");
+label("coil = magnet", -0.4, 0.3, -2.0);
 label("iron arm", 0.8, 4.6, 0.9);
 label("spring", PIV.x + SPR_X - 1.2, 6.2, -0.5);
 label("upper contact", tipWX + 1.4, 5.3, -1.3);
 label("lower contact", tipWX + 1.7, 2.4, 1.2);
-label("lamp", 5.8, 3.5, 0, "#ffe680");
+label("lamp", 5.8, 3.5, 0);
 
 /* state + UI */
 let A = 0, mode = "lo", ang = 0, slow = false, t0 = performance.now(), az0 = null;
@@ -149,29 +150,43 @@ const done = new Set(JSON.parse(localStorage.getItem("hcw-3d-relay") || "[]"));
 const CH = [["Hold A: the coil glows, the arm snaps down, the lamp lights", "hold"], ["Turn the model around (look at the gap under the arm)", "turn"],
   ["Switch to the upper contact: now the lamp is on when A = 0", "up"], ["Turn on slow motion and watch the order: coil → arm → lamp", "slow"]];
 const NOTE = { hold: ": a switch pressed by electricity.", turn: ": the coil never touches the arm. Only the magnet's pull does.", up: ": that's a NOT gate (ch 8).", slow: ": the lamp lights only once the arm touches the contact." };
-const chal = () => { $("chal").innerHTML = CH.map(([t, k]) => `<li class="${done.has(k) ? "ok" : ""}">${t}${done.has(k) ? NOTE[k] : ""}</li>`).join(""); localStorage.setItem("hcw-3d-relay", JSON.stringify([...done])); };
+const chal = () => {
+  const next = CH.find(([, k]) => !done.has(k)), last = [...done].pop();
+  $("task").innerHTML = (last ? `✓ <b>${CH.find(c => c[1] === last)[0]}</b>${NOTE[last]}<br>` : "") + (next ? `Next ${CH.indexOf(next) + 1}/4 → <b>${next[0]}</b>` : "All 4 done ✓");
+  localStorage.setItem("hcw-3d-relay", JSON.stringify([...done]));
+};
 chal();
 const hb = $("hold");
 hb.addEventListener("pointerdown", e => { e.preventDefault(); try { hb.setPointerCapture(e.pointerId); } catch (_) {} hb.classList.add("down"); A = 1; });
 const up = () => { if (A) { hb.classList.remove("down"); A = 0; } };
 hb.addEventListener("pointerup", up); hb.addEventListener("pointercancel", up); hb.addEventListener("contextmenu", e => e.preventDefault());
-const setMode = m => { mode = m; $("mLo").classList.toggle("sel", m === "lo"); $("mUp").classList.toggle("sel", m === "up"); if (m === "up") { done.add("up"); chal(); } };
+const setMode = m => { mode = m; $("mLo").classList.toggle("on", m === "lo"); $("mUp").classList.toggle("on", m === "up"); if (m === "up") { done.add("up"); chal(); } };
 $("mLo").onclick = () => setMode("lo"); $("mUp").onclick = () => setMode("up");
-$("lab").onclick = () => { labels.visible = !labels.visible; $("lab").textContent = `labels: ${labels.visible ? "on" : "off"}`; };
-$("slow").onclick = () => { slow = !slow; $("slow").textContent = `slow motion: ${slow ? "on" : "off"}`; };
-$("reset").onclick = () => { camera.position.copy(HOME); controls.target.copy(TARGET); };
+$("lab").classList.add("on");
+$("lab").onclick = () => { labels.visible = !labels.visible; $("lab").classList.toggle("on", labels.visible); };
+$("slow").onclick = () => { slow = !slow; $("slow").classList.toggle("on", slow); };
+const VIEWS = { 34: HOME_DIR, side: new THREE.Vector3(0, 0.03, 1).normalize(), top: new THREE.Vector3(0, 1, 0.02).normalize() };
+let camView = "34", fly = null;
+const homeFor = v => VIEWS[v].clone().multiplyScalar(fitDist).add(TARGET);
+document.querySelectorAll("#cams [data-v]").forEach(b => b.onclick = () => {
+  camView = b.dataset.v; document.querySelectorAll("#cams [data-v]").forEach(x => x.classList.toggle("on", x === b));
+  fly = { from: camera.position.clone(), to: homeFor(camView), t0: null };
+});
+controls.addEventListener("start", () => { fly = null; });
 controls.addEventListener("change", () => {
   const az = controls.getAzimuthalAngle();
   if (az0 === null) az0 = az;
   if (Math.abs(az - az0) > 0.7 && !done.has("turn")) { done.add("turn"); chal(); }
 });
 
-let fitted = false;
+let fitted = false, fitDist = 20;
 function resize() {
   const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   // fit the 15-unit board across the screen, even on a narrow portrait phone
   const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-  HOME = HOME_DIR.clone().multiplyScalar(Math.max(14, 8.6 / Math.tan(hfov / 2))).add(TARGET);
+  const vfov = THREE.MathUtils.degToRad(camera.fov / 2);
+  fitDist = Math.max(6.2 / Math.tan(vfov), 8.6 / Math.tan(hfov / 2));
+  HOME = homeFor(camView);
   if (!fitted) { camera.position.copy(HOME); fitted = true; }
 }
 new ResizeObserver(resize).observe(view); resize();
@@ -196,7 +211,7 @@ function frame(now) {
   // looks
   COPPER.emissive.setHex(0xff7a1a); COPPER.emissiveIntensity = magnet * 0.9;
   FIELD.opacity = magnet * (0.25 + 0.15 * Math.sin(now / 150));
-  GLASS.color.setHex(lit ? 0xfff2b0 : 0x555555); GLASS.emissive.setHex(lit ? 0xffd43b : 0x000000); GLASS.emissiveIntensity = lit ? 1.4 : 0;
+  GLASS.color.setHex(lit ? 0xfff2b0 : 0x8a8a85); GLASS.emissive.setHex(lit ? 0xffd43b : 0x000000); GLASS.emissiveIntensity = lit ? 1.4 : 0;
   lampLight.intensity = lit ? 25 : 0;
   const paint = (w, on) => { w.m.color.setHex(on ? WIRE_ON : WIRE_OFF); w.m.emissive.setHex(on ? 0x7a5a00 : 0); };
   IN.forEach(w => paint(w, A));
@@ -208,7 +223,15 @@ function frame(now) {
   if (A) IN.forEach(w => dotsAlong(w, simT));
   if (lit) [...OUT_COMMON, mode === "lo" ? OUT_LO : OUT_UP, OUT_RET].forEach(w => dotsAlong(w, simT));
   for (let i = used; i < pool.length; i++) pool[i].visible = false;
-  $("state").innerHTML = `<span style="color:${A ? "#ffd43b" : "#889"}">A = ${A}</span> · coil ${magnet > 0.5 ? "ON" : "off"} · <span style="color:${lit ? "#ffd43b" : "#889"}">lamp ${lit ? "ON" : "off"}</span>`;
+  if (now - (frame.ls || 0) > 120) { frame.ls = now;
+    const hi = (on, t) => on ? `<i class="hi" style="font-style:normal">${t}</i>` : t;
+    const rows = [["Input A", hi(A, A ? "1 · pressed" : "0")], ["Coil", hi(magnet > 0.5, magnet > 0.5 ? "magnet ON" : "off")],
+      ["Arm", ang <= PULLED + 0.002 ? "down" : ang >= -0.002 ? "up" : "moving"], ["Contact", mode === "lo" ? "lower" : "upper"],
+      ["Lamp", hi(lit, lit ? "ON" : "off")], ["Gate", mode === "lo" ? "lamp = A" : "lamp = NOT A"]];
+    $("spec").innerHTML = rows.map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
+  }
+  $("fA").classList.toggle("on", !!A); $("fC").classList.toggle("on", magnet > 0.5); $("fM").classList.toggle("on", ang < -0.002); $("fL").classList.toggle("on", lit);
+  if (fly) { fly.t0 ??= now; const k = Math.min(1, (now - fly.t0) / 700); camera.position.lerpVectors(fly.from, fly.to, k * k * (3 - 2 * k)); if (k >= 1) fly = null; }
   controls.update();
   renderer.render(scene, camera);
   window.__frames = (window.__frames || 0) + 1;

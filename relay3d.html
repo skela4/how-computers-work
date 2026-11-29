@@ -3,32 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>🧊 3D relay</title>
-<link rel="stylesheet" href="style.css?v=18">
+<title>Relay · Archive 007</title>
 <style>
-  #view { width:100%; height:44vh; min-height:280px; border-radius:12px; overflow:hidden; background:#101418; touch-action:none; position:relative; }
-  #view canvas { display:block; width:100% !important; height:100% !important; }
-  #hint { position:absolute; left:8px; bottom:6px; font-size:12px; color:#9ab; pointer-events:none; }
-  #state { position:absolute; right:8px; top:6px; font-size:13px; font-weight:700; pointer-events:none; text-align:right; }
-  .ctrls { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0; }
+  :root { --bg:#e7e7e3; --ink:#161616; --mut:#8a8a85; --line:#c9c9c3; --acc:#b6e01f; }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--ink);
+    font:12px/1.35 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.04em; }
+  .up { text-transform:uppercase; }
+  .sheet { position:relative; height:100vh; height:100dvh; max-width:900px; margin:auto; display:flex; flex-direction:column;
+    padding:max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .sheet::before, .sheet::after, .stage::before, .stage::after { content:""; position:absolute; width:12px; height:12px; border-color:var(--ink); border-style:solid; pointer-events:none; }
+  .sheet::before { top:6px; left:6px; border-width:1px 0 0 1px; }
+  .sheet::after { top:6px; right:6px; border-width:1px 1px 0 0; }
+  .stage::before { bottom:0; left:0; border-width:0 0 1px 1px; }
+  .stage::after { bottom:0; right:0; border-width:0 1px 1px 0; }
+  .meta { display:flex; justify-content:space-between; color:var(--mut); font-size:9px; }
+  .meta a { color:inherit; }
+  h1 { font:700 clamp(22px, 7vw, 40px)/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.02em; margin:4px 0 1px; }
+  .sub { font-size:9px; letter-spacing:.16em; color:#55554f; }
+  .stage { position:relative; flex:1 1 auto; min-height:180px; margin-top:4px; touch-action:none; }
+  .stage canvas { position:absolute; inset:0; display:block; width:100% !important; height:100% !important; }
+  .flow { position:absolute; z-index:1; left:4px; top:4px; font-size:9px; color:#55554f; pointer-events:none; line-height:1.5; background:rgba(231,231,227,.85); padding:0 3px; }
+  .flow b { color:var(--ink); font-weight:400; } .flow b.on { background:var(--acc); }
+  .hint { position:absolute; z-index:1; left:50%; transform:translateX(-50%); bottom:4px; white-space:nowrap; padding:0 4px; background:rgba(231,231,227,.85); font-size:9px; color:var(--mut); pointer-events:none; }
+  .grid { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:0 14px; border-top:1px solid var(--ink); padding-top:2px; }
+  .row { display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid var(--line); padding:3px 0; font-size:10px; white-space:nowrap; }
+  .row span:first-child { color:var(--mut); }
+  .row .hi { background:var(--acc); padding:0 3px; }
+  .task { flex:none; font-size:9px; padding:4px 0; color:#55554f; min-height:2.9em; }
+  .task b { color:var(--ink); font-weight:400; }
+  .tabs { flex:none; display:flex; border-top:1px solid var(--ink); }
+  .tabs + .tabs { border-top-color:var(--line); }
+  .tabs button { flex:1 1 0; background:none; border:0; border-right:1px solid var(--line); padding:6px 4px; font:inherit; font-size:10px; color:#5d5d58; text-align:left; text-transform:uppercase; }
+  .tabs button:last-child { border-right:0; }
+  .tabs button b { display:block; font-size:8px; font-weight:400; }
+  .tabs button.on { color:var(--ink); box-shadow:inset 0 2px 0 var(--ink); }
+  #hold { flex:1.4 1 0; background:var(--ink); color:var(--bg); user-select:none; -webkit-user-select:none; touch-action:none; }
+  #hold.down { background:var(--acc); color:var(--ink); }
 </style>
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<header>
-  <a href="c07.html" class="back">← Ch 7</a> · <a href="c08.html" class="back">Ch 8 →</a>
-  <h1>🧊 A relay in 3D</h1>
-</header>
-<main>
-<section class="card">
-  <div id="view"><div id="hint">1 finger: turn · 2 fingers: zoom</div><div id="state"></div></div>
-  <div class="center"><button id="hold" class="key">hold: A = 1</button></div>
-  <div class="tabs center2"><button id="mLo" class="tab sel">lower contact</button><button id="mUp" class="tab">upper contact</button></div>
-  <div class="ctrls"><button id="lab" class="small">labels: on</button><button id="slow" class="small">slow motion: off</button><button id="reset" class="small">reset view</button></div>
-  <p class="small"><b>Front circle</b>: your button A and its battery feed the <b>coil</b>. <b>Back circle</b>: a second battery, the <b>arm</b>, a <b>contact</b> and the <b>lamp</b>. The two circles never touch: the only link is the magnet pulling the arm.</p>
-  <div class="challenges"><ul id="chal"></ul></div>
-</section>
-</main>
-<script type="module" src="relay3d.js?v=1"></script>
+<div class="sheet">
+  <div class="meta up"><span>Archive 007 · <a href="c07.html">← Ch 7</a> · <a href="c08.html">Ch 8 →</a></span><span><a href="watch.html">Watch →</a></span></div>
+  <h1 class="up">Relay R-1</h1>
+  <div class="sub up">Electromagnetic switch · two circuits, one magnet</div>
+  <div class="stage" id="view">
+    <div class="flow up"><b id="fA">Button A</b> → <b id="fC">Coil</b> → <b id="fM">Arm</b> → <b id="fL">Lamp</b></div>
+    <div class="hint up">Drag to turn · pinch to zoom</div>
+  </div>
+  <div class="grid up" id="spec"></div>
+  <div class="task up" id="task"></div>
+  <div class="tabs" id="mode">
+    <button id="mLo" class="on"><b>01 lower contact</b>Copy</button><button id="mUp"><b>02 upper contact</b>NOT</button><button id="hold"><b>Press and hold</b>A = 1</button>
+  </div>
+  <div class="tabs" id="cams">
+    <button data-v="34" class="on"><b>03</b>3/4</button><button data-v="side"><b>04</b>Side</button><button data-v="top"><b>05</b>Top</button><button id="lab"><b>06</b>Labels</button><button id="slow"><b>07</b>Slow</button>
+  </div>
+</div>
+<script type="module" src="relay3d.js?v=2"></script>
 </body>
 </html>
