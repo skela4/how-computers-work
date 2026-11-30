@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Build a circuit</title>
+<style>
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:#e7e7e3; color:#161616; font:13px/1.4 ui-monospace,"SF Mono",Menlo,monospace; }
+  .app { height:100vh; height:100dvh; max-width:700px; margin:auto; display:flex; flex-direction:column; gap:6px;
+    padding:max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
+  h1 { font-size:20px; } .mut { color:#6b6b66; font-size:11px; }
+  svg { flex:1 1 auto; min-height:0; width:100%; touch-action:manipulation; }
+  #status { min-height:2.8em; padding:6px 8px; background:#fff; border-radius:6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div>
+    <a class="mut" href="c04.html">← ch 4</a>
+    <h1>Build a circuit</h1>
+    <div class="mut">step 1: just the grid · tap a gap between two dots</div>
+  </div>
+  <svg id="svg"><g id="board"></g></svg>
+  <div id="status">30 dots (junctions), 49 gaps (places for a part). Tap a gap.</div>
+</div>
+<script src="common.js?v=1"></script>
+<script src="sim.js?v=1"></script>
+</body>
+</html>
