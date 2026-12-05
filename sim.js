@@ -91,9 +91,9 @@ function partSvg(k, p, cur) {
       `<path d="M-7 -7 L7 7 M-7 7 L7 -7" stroke="#2b2b28" stroke-width="1.5"/>`;
   } else if (p.t === "switch") {
     body = lead(15) + `<circle cx="-15" r="4" fill="#2b2b28"/><circle cx="15" r="4" fill="#2b2b28"/>` +
-      (p.on ? `<line x1="-15" y1="0" x2="15" y2="0" stroke="${wc}" stroke-width="4"/>`
+      (p.on ? `<line x1="-15" y1="-4" x2="15" y2="-4" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/><line x1="-15" y1="0" x2="15" y2="0" stroke="${wc}" stroke-width="2"/>`
             : `<line x1="-15" y1="0" x2="10" y2="-18" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/>`) +
-      `<text y="${p.on ? -9 : 15}" font-size="9" font-weight="bold" text-anchor="middle" fill="${p.on ? "#2e8b3a" : "#c0392b"}" transform="rotate(${-rot})">${p.on ? "ON" : "OFF"}</text>`;
+      `<text ${rot ? `x="-8" y="3" text-anchor="end"` : `y="${p.on ? -9 : 15}" text-anchor="middle"`} font-size="9" font-weight="bold" fill="${p.on ? "#2e8b3a" : "#c0392b"}" transform="rotate(${-rot})">${p.on ? "ON" : "OFF"}</text>`;
   }
   return `<g transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${rot})">${body}</g>`;
 }
