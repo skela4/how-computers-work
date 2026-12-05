@@ -2,7 +2,7 @@
 // Place parts on gaps (wire, battery, bulb, switch); a tiny solver lights the bulbs,
 // dots show the electrons moving, and tasks (ch 4–6) are checked with the Check button.
 const WIDE = innerWidth > innerHeight;                  // laptop: wide board, phone: tall board
-const COLS = WIDE ? 7 : 5, ROWS = WIDE ? 5 : 7, GAP = 60, PAD = 30;
+const COLS = WIDE ? 6 : 4, ROWS = WIDE ? 4 : 6, GAP = 60, PAD = 30;
 const W = PAD * 2 + GAP * (COLS - 1), H = PAD * 2 + GAP * (ROWS - 1);
 const N = ROWS * COLS;
 const idx = (r, c) => r * COLS + c;
@@ -66,34 +66,38 @@ function solve(ps = parts) {
   return { I, S };
 }
 
-// ---- drawing ----
+// ---- drawing (colours from DESIGN.md) ----
+const C = { ink: "#161616", current: "#a87400", glow: "#ffd400", electron: "#1a5fd0", danger: "#a8402f", ok: "#1e6e2b", paper: "#f4f4f1" };
 function partSvg(k, p, cur) {
   const [a, b] = ends(k);
   const [x1, y1] = xy(a), [x2, y2] = xy(b);
   const rot = b - a === 1 ? 0 : 90;
-  const live = cur > 0.01, wc = live ? "#e0a800" : "#2b2b28";
+  const live = cur > 0.01, wc = live ? C.current : C.ink;
+  const up = (x, y) => `transform="rotate(${-rot} ${x} ${y})"`;   // keep text upright on vertical parts
   const lead = len =>  // wire stubs from the two dots to the part body
     `<line x1="-30" y1="0" x2="${-len}" y2="0" stroke="${wc}" stroke-width="3"/><line x1="${len}" y1="0" x2="30" y2="0" stroke="${wc}" stroke-width="3"/>`;
   let body = "";
   if (p.t === "wire") {
     body = `<line x1="-30" y1="0" x2="30" y2="0" stroke="${wc}" stroke-width="${live ? 4 : 3}" stroke-linecap="round"/>`;
-  } else if (p.t === "battery") {
-    const s = p.flip ? -1 : 1;           // long plate = + side
-    body = lead(6) +
-      `<line x1="${6 * s}" y1="-13" x2="${6 * s}" y2="13" stroke="#2b2b28" stroke-width="3"/>` +
-      `<line x1="${-6 * s}" y1="-7" x2="${-6 * s}" y2="7" stroke="#2b2b28" stroke-width="5"/>` +
-      `<text x="${16 * s}" y="-8" font-size="17" font-weight="bold" fill="#c0392b" text-anchor="middle" transform="rotate(${-rot} ${16 * s} -8)">+</text>`;
+  } else if (p.t === "battery") {      // a real cell: body + a nub on the + end, + and − written on it
+    const s = p.flip ? -1 : 1;
+    body = lead(19) +
+      `<rect x="-17" y="-10" width="34" height="20" fill="${C.paper}" stroke="${C.ink}" stroke-width="2"/>` +
+      `<rect x="${s > 0 ? 17 : -21}" y="-5" width="4" height="10" fill="${C.ink}"/>` +
+      `<rect x="${s > 0 ? -17 : 3}" y="-10" width="14" height="20" fill="${C.ink}"/>` +
+      `<text x="${9 * s}" y="5" font-size="16" font-weight="bold" fill="${C.danger}" text-anchor="middle" ${up(9 * s, 0)}>+</text>` +
+      `<text x="${-10 * s}" y="5" font-size="16" font-weight="bold" fill="${C.paper}" text-anchor="middle" ${up(-10 * s, 0)}>−</text>`;
   } else if (p.t === "bulb") {
     const glow = Math.min(1, cur / FULL);
-    body = lead(11) +
-      (glow > 0.01 ? `<circle r="${12 + 14 * glow}" fill="#ffd400" opacity="${0.15 + 0.45 * glow}"/>` : "") +
-      `<circle r="11" fill="${glow > 0.01 ? `rgba(255,212,0,${0.25 + 0.75 * glow})` : "#fff"}" stroke="#2b2b28" stroke-width="2"/>` +
-      `<path d="M-7 -7 L7 7 M-7 7 L7 -7" stroke="#2b2b28" stroke-width="1.5"/>`;
+    body = lead(14) +
+      (glow > 0.01 ? `<circle r="${15 + 5 * glow}" fill="${C.glow}" opacity="${0.2 + 0.4 * glow}"/>` : "") +
+      `<circle r="14" fill="${glow > 0.01 ? `rgba(255,212,0,${0.25 + 0.75 * glow})` : "#fff"}" stroke="${C.ink}" stroke-width="2"/>` +
+      `<path d="M-9 -9 L9 9 M-9 9 L9 -9" stroke="${C.ink}" stroke-width="1.5"/>`;
   } else if (p.t === "switch") {
-    body = lead(15) + `<circle cx="-15" r="4" fill="#2b2b28"/><circle cx="15" r="4" fill="#2b2b28"/>` +
-      (p.on ? `<line x1="-15" y1="-4" x2="15" y2="-4" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/><line x1="-15" y1="0" x2="15" y2="0" stroke="${wc}" stroke-width="2"/>`
-            : `<line x1="-15" y1="0" x2="10" y2="-18" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/>`) +
-      `<text ${rot ? `x="-8" y="3" text-anchor="end"` : `y="${p.on ? -9 : 15}" text-anchor="middle"`} font-size="9" font-weight="bold" fill="${p.on ? "#2e8b3a" : "#c0392b"}" transform="rotate(${-rot})">${p.on ? "ON" : "OFF"}</text>`;
+    body = lead(15) + `<circle cx="-15" r="4" fill="${C.ink}"/><circle cx="15" r="4" fill="${C.ink}"/>` +
+      (p.on ? `<line x1="-15" y1="0" x2="15" y2="0" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`
+            : `<line x1="-15" y1="0" x2="10" y2="-18" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`) +
+      `<text ${rot ? `x="-8" y="3" text-anchor="end"` : `y="${p.on ? -9 : 15}" text-anchor="middle"`} font-size="9" font-weight="bold" fill="${p.on ? C.ok : C.danger}" transform="rotate(${-rot})">${p.on ? "ON" : "OFF"}</text>`;
   }
   return `<g transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${rot})">${body}</g>`;
 }
@@ -121,7 +125,7 @@ function render() {
   }
   $("board").innerHTML = html;
   // electrons move opposite to the "current" arrow: from − round to +. Speed grows with current.
-  flow = Object.keys(parts).filter(k => I[k] > 0.01).map(k => {
+  flow = Object.keys(parts).filter(k => I[k] > 0.01 && parts[k].t === "wire").map(k => {   // dots on bare wires only: keep the parts readable
     const [a, b] = ends(k);
     return { a: xy(a), b: xy(b), v: -Math.sign(S[k]) * 35 * Math.min(5, I[k] / FULL) };
   });
@@ -135,7 +139,7 @@ function animate(t) {
     const off = (((t / 1000) * f.v) % SPACE + SPACE) % SPACE;
     for (let d = off; d < GAP; d += SPACE) {
       const u = d / GAP;
-      html += `<circle cx="${f.a[0] + (f.b[0] - f.a[0]) * u}" cy="${f.a[1] + (f.b[1] - f.a[1]) * u}" r="2.3" fill="#1f6feb"/>`;
+      html += `<circle cx="${f.a[0] + (f.b[0] - f.a[0]) * u}" cy="${f.a[1] + (f.b[1] - f.a[1]) * u}" r="2.3" fill="${C.electron}"/>`;
     }
   }
   $("flow").innerHTML = html;
@@ -227,21 +231,32 @@ const TSAVE = "hcw-sim-tasks";
 const tp = JSON.parse(localStorage.getItem(TSAVE) || '{"cur":0,"done":{}}');
 const tsave = () => localStorage.setItem(TSAVE, JSON.stringify(tp));
 
+const pad = n => String(n).padStart(2, "0");
 function showTask() {
   const t = TASKS[tp.cur];
-  $("tnum").textContent = `task ${tp.cur + 1}/${TASKS.length}`;
-  $("tname").textContent = t.name + (tp.done[tp.cur] ? " ✅" : "");
+  $("tnum").textContent = `Task ${pad(tp.cur + 1)} / ${pad(TASKS.length)}`;
+  $("tname").textContent = t.name;
   $("tgoal").textContent = t.goal;
   $("prev").disabled = tp.cur === 0;
   $("next").disabled = tp.cur === TASKS.length - 1;
+  $("prog").innerHTML = TASKS.map((x, i) =>
+    `<i class="${tp.done[i] ? "done" : ""} ${i === tp.cur ? "cur" : ""}" title="${x.name}"></i>`).join("");
+  $("hint").hidden = !!tp.done[0];          // the how-to line goes away once you've built your first circuit
+  win(false);
+}
+function win(on) {
+  $("check").classList.toggle("win", on);
+  $("check").textContent = on ? "Done ✓" : "Check";
+  $("stage").classList.remove("flash");
+  if (on) { void $("stage").offsetWidth; $("stage").classList.add("flash"); }   // restart the flash animation
 }
 function check() {
   const r = run(), miss = r.short ? "Fix the short circuit first." : TASKS[tp.cur].check();
-  if (miss) { $("status").innerHTML = "❌ " + miss; return; }
-  tp.done[tp.cur] = 1; tsave(); showTask();
+  if (miss) { win(false); $("status").innerHTML = "❌ " + miss; return; }
+  tp.done[tp.cur] = 1; tsave(); showTask(); win(true);
   $("status").innerHTML = tp.cur < TASKS.length - 1
-    ? `✅ <b>Done!</b> Tap ▶ for the next task (or clear the board first).`
-    : `✅ <b>All ${TASKS.length} tasks done!</b> AND and OR are exactly the gates of ch 6 and 8, built from switches.`;
+    ? `<b>Done!</b> Tap ▶ for the next task (clear the board first if you like).`
+    : `<b>All ${TASKS.length} tasks done!</b> AND and OR are exactly the gates of ch 6 and 8, built from switches.`;
 }
 
 // ---- input ----
@@ -262,6 +277,7 @@ $("svg").addEventListener("click", e => {
   else parts[k] = tool === "switch" ? { t: "switch", on: false } : { t: tool };
   save();
   render();
+  win(false);
 });
 $("tools").addEventListener("click", e => {
   const t = e.target.closest("button")?.dataset.t;

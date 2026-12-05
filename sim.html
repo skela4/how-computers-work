@@ -3,45 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Build a circuit</title>
+<title>CIRCUIT · Units 04–06</title>
 <style>
+  /* tokens: see DESIGN.md (Spec Sheet) */
+  :root { --bg:#e7e7e3; --surface:#f4f4f1; --ink:#161616; --sec:#55554f; --mut:#636360; --line:#c9c9c3; --acc:#b6e01f; --electron:#1a5fd0; }
   * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
-  html, body { height:100%; overflow:hidden; background:#e7e7e3; color:#161616; font:13px/1.4 ui-monospace,"SF Mono",Menlo,monospace; }
-  .app { height:100vh; height:100dvh; max-width:960px; margin:auto; display:flex; flex-direction:column; gap:6px;
-    padding:max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
-  h1 { font-size:20px; } .mut { color:#6b6b66; font-size:11px; }
-  .top a { white-space:nowrap; }
-  .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
-  svg { flex:1 1 auto; min-height:0; width:100%; touch-action:manipulation; overflow:visible; }
-  #task { background:#fff; border-radius:6px; padding:6px 8px; border-left:4px solid #1f6feb; }
-  #task .row { display:flex; align-items:center; gap:6px; }
-  #task .row b { flex:1; }
-  #task button { padding:5px 10px; border:1px solid #b9b9b2; border-radius:6px; background:#fff; font:inherit; color:#161616; }
-  #task button:disabled { opacity:.3; }
-  #check { background:#1f6feb !important; color:#fff !important; border-color:#1f6feb !important; font-weight:bold; }
-  #status { min-height:2.8em; padding:6px 8px; background:#fff; border-radius:6px; max-height:40vh; overflow:auto; }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--ink);
+    font:13px/1.4 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.02em; }
+  .up { text-transform:uppercase; letter-spacing:.12em; }
+  .sheet { position:relative; height:100vh; height:100dvh; max-width:960px; margin:auto; display:flex; flex-direction:column; gap:6px;
+    padding:max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .sheet::before, .sheet::after, .stage::before, .stage::after { content:""; position:absolute; width:12px; height:12px; border-color:var(--ink); border-style:solid; pointer-events:none; }
+  .sheet::before { top:6px; left:6px; border-width:1px 0 0 1px; }
+  .sheet::after { top:6px; right:6px; border-width:1px 1px 0 0; }
+  .stage::before { bottom:0; left:0; border-width:0 0 1px 1px; }
+  .stage::after { bottom:0; right:0; border-width:0 1px 1px 0; }
+  .meta { display:flex; justify-content:space-between; gap:8px; color:var(--mut); font-size:9px; white-space:nowrap; }
+  .meta a { color:inherit; }
+  @media (max-width:520px) { .meta .wide { display:none; } }
+  .meta b { color:var(--electron); font-size:13px; line-height:0; }
+  h1 { font:700 clamp(28px, 9vw, 44px)/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.02em; }
+  .sub { font-size:9px; color:var(--sec); margin-top:-2px; }
+
+  #task { border-top:1px solid var(--ink); padding-top:5px; display:flex; flex-direction:column; gap:5px; }
+  #task .row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  #tnum { font-size:9px; color:var(--mut); }
+  #tname { font-weight:700; font-size:13px; }
+  #prog { display:flex; gap:5px; margin-right:3px; }
+  #prog i { width:10px; height:10px; border:1px solid var(--ink); }
+  #prog i.done { background:var(--acc); }
+  #prog i.cur { outline:1px solid var(--ink); outline-offset:2px; }
+  .btns { display:flex; border:1px solid var(--ink); align-self:flex-start; }
+  .btns button { background:none; border:0; border-right:1px solid var(--ink); padding:7px 12px; font:inherit; font-size:10px; color:var(--ink); }
+  .btns button:last-child { border-right:0; }
+  .btns button:disabled { color:var(--mut); opacity:.45; }
+  #check { background:var(--ink); color:var(--bg); font-weight:700; min-width:120px; }
+  #check.win { background:var(--acc); color:var(--ink); }
+
+  .stage { position:relative; flex:1 1 auto; min-height:0; display:flex; }
+  svg { flex:1; width:100%; height:100%; touch-action:manipulation; overflow:visible; }
+  .stage.flash { animation:flash .9s ease-out; }
+  @keyframes flash { 0% { background:var(--acc); } 100% { background:transparent; } }
+
+  #status { min-height:2.9em; padding:6px 8px; background:var(--surface); border-left:2px solid var(--ink); max-height:40vh; overflow:auto; }
   .tt { border-collapse:collapse; margin-top:4px; } .tt td, .tt th { padding:1px 8px; text-align:left; font-size:12px; }
-  #tools { display:flex; gap:5px; }
-  #tools button { flex:1; padding:9px 0; border:1px solid #b9b9b2; border-radius:6px; background:#fff; font:inherit; font-size:12px; color:#161616; }
-  #tools button.on { background:#161616; color:#fff; border-color:#161616; }
+  #hint { font-size:10px; color:var(--mut); }
+
+  #tools { display:flex; border-top:1px solid var(--ink); }
+  #tools button { flex:1 1 0; background:none; border:0; border-right:1px solid var(--line); padding:6px 4px; font:inherit; font-size:10px;
+    color:var(--sec); text-align:left; text-transform:uppercase; letter-spacing:.06em; overflow:hidden; }
+  #tools button:last-child { border-right:0; }
+  #tools button b { display:block; font-size:8px; font-weight:400; color:var(--mut); }
+  #tools button.on { color:var(--ink); box-shadow:inset 0 2px 0 var(--ink); font-weight:700; }
 </style>
 </head>
 <body>
-<div class="app">
-  <div>
-    <div class="top"><a class="mut" href="index.html">← lessons</a><span class="mut"><b style="color:#1f6feb">•</b> electrons (− → +) · faster = more current</span></div>
-    <h1>Build a circuit</h1>
-  </div>
+<div class="sheet">
+  <div class="meta up"><span>Archive 004 · <a href="index.html">← Lessons</a></span><span><b>•</b> electrons − → +<span class="wide"> · faster = more current</span></span></div>
+  <h1>CIRCUIT</h1>
+  <div class="sub up">Units 04–06 · Build it yourself</div>
+
   <div id="task">
-    <div class="row"><button id="prev">◀</button><b><span id="tname"></span> <span class="mut" id="tnum"></span></b><button id="check">Check</button><button id="next">▶</button></div>
+    <div class="row"><span id="tnum" class="up"></span><span id="prog"></span></div>
+    <div id="tname" class="up"></div>
     <div id="tgoal"></div>
+    <div class="btns up"><button id="prev">◀ Prev</button><button id="check">Check</button><button id="next">Next ▶</button></div>
   </div>
-  <svg id="svg"><g id="board"></g><g id="flow" pointer-events="none"></g></svg>
+
+  <div class="stage" id="stage"><svg id="svg"><g id="board"></g><g id="flow" pointer-events="none"></g></svg></div>
   <div id="status"></div>
-  <div class="mut">pick a part, tap a gap · tap a switch to flip it · tap a battery again to turn it around</div>
-  <div id="tools"><button data-t="wire">wire</button><button data-t="battery">battery</button><button data-t="bulb">bulb</button><button data-t="switch">switch</button><button data-t="erase">erase</button><button data-t="clear">clear</button></div>
+  <div id="hint">Pick a part, tap a gap between two dots. Tap a switch to flip it, a battery again to turn it around.</div>
+  <div id="tools"><button data-t="wire"><b>01</b>Wire</button><button data-t="battery"><b>02</b>Battery</button><button data-t="bulb"><b>03</b>Bulb</button><button data-t="switch"><b>04</b>Switch</button><button data-t="erase"><b>05</b>Erase</button><button data-t="clear"><b>06</b>Clear</button></div>
 </div>
 <script src="common.js?v=1"></script>
-<script src="sim.js?v=12"></script>
+<script src="sim.js?v=15"></script>
 </body>
 </html>
