@@ -1,6 +1,7 @@
 // sim.js — "Build a circuit" board.
 // Step 2: place parts on gaps (wire, battery, bulb, switch); a tiny solver lights the bulbs.
-const COLS = 6, ROWS = 5, GAP = 60, PAD = 24;
+const WIDE = innerWidth > innerHeight;                  // laptop: wide board, phone: tall board
+const COLS = WIDE ? 7 : 5, ROWS = WIDE ? 5 : 7, GAP = 60, PAD = 30;
 const W = PAD * 2 + GAP * (COLS - 1), H = PAD * 2 + GAP * (ROWS - 1);
 const N = ROWS * COLS;
 const idx = (r, c) => r * COLS + c;
@@ -14,7 +15,7 @@ for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
 }
 
 // parts: { "a-b": { t: "wire"|"battery"|"bulb"|"switch", flip?: bool, on?: bool } }
-const SAVE = "hcw-sim";
+const SAVE = `hcw-sim-${COLS}x${ROWS}`;   // one saved board per shape
 let parts = JSON.parse(localStorage.getItem(SAVE) || "{}");
 let tool = "wire";
 const save = () => localStorage.setItem(SAVE, JSON.stringify(parts));
@@ -78,7 +79,7 @@ function partSvg(k, p, cur) {
     body = lead(6) +
       `<line x1="${6 * s}" y1="-13" x2="${6 * s}" y2="13" stroke="#2b2b28" stroke-width="3"/>` +
       `<line x1="${-6 * s}" y1="-7" x2="${-6 * s}" y2="7" stroke="#2b2b28" stroke-width="5"/>` +
-      `<text x="${16 * s}" y="-8" font-size="13" font-weight="bold" fill="#c0392b" text-anchor="middle" transform="rotate(${-rot} ${16 * s} -8)">+</text>`;
+      `<text x="${16 * s}" y="-8" font-size="17" font-weight="bold" fill="#c0392b" text-anchor="middle" transform="rotate(${-rot} ${16 * s} -8)">+</text>`;
   } else if (p.t === "bulb") {
     const glow = Math.min(1, cur / FULL);
     body = lead(11) +
@@ -88,7 +89,8 @@ function partSvg(k, p, cur) {
   } else if (p.t === "switch") {
     body = lead(15) + `<circle cx="-15" r="4" fill="#2b2b28"/><circle cx="15" r="4" fill="#2b2b28"/>` +
       (p.on ? `<line x1="-15" y1="0" x2="15" y2="0" stroke="${wc}" stroke-width="4"/>`
-            : `<line x1="-15" y1="0" x2="10" y2="-18" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/>`);
+            : `<line x1="-15" y1="0" x2="10" y2="-18" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/>`) +
+      `<text y="${p.on ? 14 : 13}" font-size="9" font-weight="bold" text-anchor="middle" fill="${p.on ? "#2e8b3a" : "#c0392b"}" transform="rotate(${-rot})">${p.on ? "ON" : "OFF"}</text>`;
   }
   return `<g transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${rot})">${body}</g>`;
 }
@@ -122,9 +124,22 @@ function explain(I) {
   if (bats.some(([k]) => I[k] > 3)) return "⚠️ <b>Short circuit!</b> + and − are joined by bare wire. The current skips the bulb and drains the battery.";
   if (!bats.length) return "No battery yet: nothing pushes the electrons.";
   if (!bulbs.length) return "Add a bulb so you can see the current.";
-  if (!lit.length) return "Bulb dark: no closed loop from + back to − through it. Find the break.";
+  const skipped = bulbs.filter(([k]) => I[k] <= 0.01 && bypassed(k)).length;
+  const why = skipped ? `<br>${skipped} dark bulb${skipped > 1 ? "s are" : " is"} skipped: a bare wire gives the current an easier way around.` : "";
+  if (!lit.length) return (skipped ? "Bulb dark." : "Bulb dark: no closed loop from + back to − through it. Find the break.") + why;
   return `💡 ${lit.length}/${bulbs.length} bulb${bulbs.length > 1 ? "s" : ""} lit · brightness ` +
-    lit.map(([k]) => Math.round(Math.min(1, I[k] / FULL) * 100) + "%").join(", ");
+    lit.map(([k]) => Math.round(Math.min(1, I[k] / FULL) * 100) + "%").join(", ") + why;
+}
+
+// is there another path (not through this part) joining its two ends? then a wire is skipping it
+function bypassed(skip) {
+  const up = [...Array(N).keys()], find = n => up[n] === n ? n : (up[n] = find(up[n]));
+  for (const [k, p] of Object.entries(parts)) {
+    if (k === skip || !conducts(p) || p.t === "battery") continue;
+    const [a, b] = ends(k); up[find(a)] = find(b);
+  }
+  const [a, b] = ends(skip);
+  return find(a) === find(b);
 }
 
 function setTool(t) {
@@ -138,7 +153,7 @@ $("svg").addEventListener("click", e => {
   if (!k) return;
   const p = parts[k];
   if (tool === "erase") delete parts[k];
-  else if (p && p.t === tool && tool === "switch") p.on = !p.on;     // tap a switch again = flip it
+  else if (p && p.t === "switch") p.on = !p.on;                      // tapping a switch always flips it (erase to remove)
   else if (p && p.t === tool && tool === "battery") p.flip = !p.flip; // tap a battery again = turn it around
   else if (p && p.t === tool) delete parts[k];                        // tap a wire/bulb again = remove
   else parts[k] = tool === "switch" ? { t: "switch", on: false } : { t: tool };

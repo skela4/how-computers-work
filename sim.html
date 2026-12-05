@@ -7,10 +7,10 @@
 <style>
   * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; overflow:hidden; background:#e7e7e3; color:#161616; font:13px/1.4 ui-monospace,"SF Mono",Menlo,monospace; }
-  .app { height:100vh; height:100dvh; max-width:700px; margin:auto; display:flex; flex-direction:column; gap:6px;
+  .app { height:100vh; height:100dvh; max-width:960px; margin:auto; display:flex; flex-direction:column; gap:6px;
     padding:max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)); }
   h1 { font-size:20px; } .mut { color:#6b6b66; font-size:11px; }
-  svg { flex:1 1 auto; min-height:0; width:100%; touch-action:manipulation; }
+  svg { flex:1 1 auto; min-height:0; width:100%; touch-action:manipulation; overflow:visible; }
   #status { min-height:2.8em; padding:6px 8px; background:#fff; border-radius:6px; }
   #tools { display:flex; gap:5px; }
   #tools button { flex:1; padding:9px 0; border:1px solid #b9b9b2; border-radius:6px; background:#fff; font:inherit; font-size:12px; color:#161616; }
@@ -22,13 +22,13 @@
   <div>
     <a class="mut" href="c04.html">← ch 4</a>
     <h1>Build a circuit</h1>
-    <div class="mut">pick a part, tap a gap · tap again: flip battery / switch, remove wire / bulb</div>
+    <div class="mut">pick a part, tap a gap · tap a switch to flip it · tap a battery again to turn it · erase to remove</div>
   </div>
   <svg id="svg"><g id="board"></g></svg>
   <div id="status"></div>
   <div id="tools"><button data-t="wire">wire</button><button data-t="battery">battery</button><button data-t="bulb">bulb</button><button data-t="switch">switch</button><button data-t="erase">erase</button><button data-t="clear">clear</button></div>
 </div>
 <script src="common.js?v=1"></script>
-<script src="sim.js?v=3"></script>
+<script src="sim.js?v=6"></script>
 </body>
 </html>
