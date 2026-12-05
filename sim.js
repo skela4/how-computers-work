@@ -101,12 +101,14 @@ function render() {
   for (const [a, b] of EDGES) {
     if (parts[key(a, b)]) continue;
     const [x1, y1] = xy(a), [x2, y2] = xy(b);
-    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b9b9b2" stroke-width="1" stroke-dasharray="3 5"/>`;
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d6d6d0" stroke-width="0.6" stroke-dasharray="1 7"/>`;
   }
   for (const [k, p] of Object.entries(parts)) html += partSvg(k, p, I[k]);
+  const used = new Set(Object.keys(parts).flatMap(ends));
   for (let n = 0; n < N; n++) {
     const [x, y] = xy(n);
-    html += `<circle cx="${x}" cy="${y}" r="3.5" fill="#55554f"/>`;
+    html += used.has(n) ? `<circle cx="${x}" cy="${y}" r="3.5" fill="#2b2b28"/>`   // joined dot: dark
+                        : `<circle cx="${x}" cy="${y}" r="2" fill="#c4c4be"/>`;      // free dot: faint
   }
   for (const [a, b] of EDGES) {   // invisible fat tap targets, on top
     const [x1, y1] = xy(a), [x2, y2] = xy(b);
