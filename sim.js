@@ -1,5 +1,6 @@
 // sim.js — "Build a circuit" board.
-// Step 2: place parts on gaps (wire, battery, bulb, switch); a tiny solver lights the bulbs.
+// Place parts on gaps (wire, battery, bulb, switch); a tiny solver lights the bulbs,
+// dots show the electrons moving, and tasks (ch 4–6) are checked with the Check button.
 const WIDE = innerWidth > innerHeight;                  // laptop: wide board, phone: tall board
 const COLS = WIDE ? 7 : 5, ROWS = WIDE ? 5 : 7, GAP = 60, PAD = 30;
 const W = PAD * 2 + GAP * (COLS - 1), H = PAD * 2 + GAP * (ROWS - 1);
@@ -26,10 +27,11 @@ const FULL = 1 / (R.bulb + R.battery);   // current of one bulb on one battery =
 const ends = k => k.split("-").map(Number);
 const conducts = p => !(p.t === "switch" && !p.on);
 
-function solve() {
+// returns { I: size of current per part, S: signed current from its first dot to its second }
+function solve(ps = parts) {
   const G = Array.from({ length: N }, () => new Float64Array(N + 1)); // last column = current pushed in
   for (let n = 0; n < N; n++) G[n][n] += 1e-9;                         // tiny leak so it always solves
-  for (const [k, p] of Object.entries(parts)) {
+  for (const [k, p] of Object.entries(ps)) {
     if (!conducts(p)) continue;
     const [a, b] = ends(k), g = 1 / R[p.t];
     G[a][a] += g; G[b][b] += g; G[a][b] -= g; G[b][a] -= g;
@@ -53,14 +55,15 @@ function solve() {
     for (let c = i + 1; c < N; c++) s -= G[i][c] * V[c];
     V[i] = s / G[i][i];
   }
-  const I = {};                        // current through each part
-  for (const [k, p] of Object.entries(parts)) {
-    const [a, b] = ends(k);
-    if (!conducts(p)) I[k] = 0;
-    else if (p.t === "battery") I[k] = Math.abs(1 - (p.flip ? V[a] - V[b] : V[b] - V[a])) / R.battery;
-    else I[k] = Math.abs(V[a] - V[b]) / R[p.t];
+  const I = {}, S = {};
+  for (const [k, p] of Object.entries(ps)) {
+    const [a, b] = ends(k), g = 1 / R[p.t];
+    if (!conducts(p)) S[k] = 0;
+    else if (p.t === "battery") S[k] = g * (V[a] - V[b]) + (p.flip ? -g : g);
+    else S[k] = g * (V[a] - V[b]);
+    I[k] = Math.abs(S[k]);
   }
-  return I;
+  return { I, S };
 }
 
 // ---- drawing ----
@@ -90,13 +93,15 @@ function partSvg(k, p, cur) {
     body = lead(15) + `<circle cx="-15" r="4" fill="#2b2b28"/><circle cx="15" r="4" fill="#2b2b28"/>` +
       (p.on ? `<line x1="-15" y1="0" x2="15" y2="0" stroke="${wc}" stroke-width="4"/>`
             : `<line x1="-15" y1="0" x2="10" y2="-18" stroke="#2b2b28" stroke-width="4" stroke-linecap="round"/>`) +
-      `<text y="${p.on ? 14 : 13}" font-size="9" font-weight="bold" text-anchor="middle" fill="${p.on ? "#2e8b3a" : "#c0392b"}" transform="rotate(${-rot})">${p.on ? "ON" : "OFF"}</text>`;
+      `<text y="${p.on ? -9 : 15}" font-size="9" font-weight="bold" text-anchor="middle" fill="${p.on ? "#2e8b3a" : "#c0392b"}" transform="rotate(${-rot})">${p.on ? "ON" : "OFF"}</text>`;
   }
   return `<g transform="translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${rot})">${body}</g>`;
 }
 
+let flow = [];   // moving electron dots: one entry per part that carries current
+
 function render() {
-  const I = solve();
+  const { I, S } = solve();
   let html = "";
   for (const [a, b] of EDGES) {
     if (parts[key(a, b)]) continue;
@@ -115,7 +120,26 @@ function render() {
     html += `<line data-k="${key(a, b)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="24"/>`;
   }
   $("board").innerHTML = html;
+  // electrons move opposite to the "current" arrow: from − round to +. Speed grows with current.
+  flow = Object.keys(parts).filter(k => I[k] > 0.01).map(k => {
+    const [a, b] = ends(k);
+    return { a: xy(a), b: xy(b), v: -Math.sign(S[k]) * 35 * Math.min(5, I[k] / FULL) };
+  });
   $("status").innerHTML = explain(I);
+}
+
+const SPACE = 12;  // gap between electron dots, px
+function animate(t) {
+  let html = "";
+  for (const f of flow) {
+    const off = (((t / 1000) * f.v) % SPACE + SPACE) % SPACE;
+    for (let d = off; d < GAP; d += SPACE) {
+      const u = d / GAP;
+      html += `<circle cx="${f.a[0] + (f.b[0] - f.a[0]) * u}" cy="${f.a[1] + (f.b[1] - f.a[1]) * u}" r="2.3" fill="#1f6feb"/>`;
+    }
+  }
+  $("flow").innerHTML = html;
+  requestAnimationFrame(animate);
 }
 
 function explain(I) {
@@ -144,6 +168,83 @@ function bypassed(skip) {
   return find(a) === find(b);
 }
 
+// ---- tasks: each check returns null when done, or a hint saying what is missing ----
+const of = t => Object.keys(parts).filter(k => parts[k].t === t);
+function run(switchStates) {   // brightness of each bulb (0..1) with the switches set as given
+  const ps = JSON.parse(JSON.stringify(parts));
+  of("switch").forEach((k, i) => { if (switchStates) ps[k].on = switchStates[i]; });
+  const { I } = solve(ps);
+  return { b: of("bulb").map(k => Math.min(1, I[k] / FULL)), short: of("battery").some(k => I[k] > 3) };
+}
+const anyLit = r => r.b.some(x => x > 0.3);
+function twoSwitches(want, name) {   // truth table check for 2 switches → "is a bulb lit?"
+  const sw = of("switch");
+  if (!of("battery").length || !of("bulb").length) return "You need a battery and a bulb.";
+  if (sw.length !== 2) return `Use exactly 2 switches (you have ${sw.length}).`;
+  let table = `<table class="tt"><tr><th>switch 1</th><th>switch 2</th><th>bulb</th><th></th></tr>`, ok = true;
+  for (const [s1, s2] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
+    const r = run([!!s1, !!s2]), lit = !r.short && anyLit(r), good = lit === want(s1, s2);
+    ok = ok && good;
+    table += `<tr><td>${s1 ? "ON" : "off"}</td><td>${s2 ? "ON" : "off"}</td><td>${lit ? "💡 lit" : "dark"}</td><td>${good ? "✅" : "❌"}</td></tr>`;
+  }
+  return ok ? null : `Not yet: the ❌ rows are wrong (${name}).` + table + "</table>";
+}
+const TASKS = [
+  { name: "Light the bulb",
+    goal: "Make one loop: battery → bulb → back to the other end of the battery.",
+    check: () => anyLit(run()) ? null : "The bulb isn't lit. Electrons need a full loop from − round to +." },
+  { name: "A switch",
+    goal: "Add a switch so you can turn the bulb on and off.",
+    check: () => {
+      if (!of("switch").length) return "Add a switch into the loop.";
+      const on = run(of("switch").map(() => true)), off = run(of("switch").map(() => false));
+      if (!anyLit(on)) return "With the switch ON the bulb should light. Is the loop closed?";
+      if (anyLit(off)) return "With the switch OFF the bulb still lights: the current goes around the switch. Put it IN the loop.";
+      return null;
+    } },
+  { name: "Two dim bulbs",
+    goal: "Two bulbs in the same loop, one after the other. Both light, but dimmer.",
+    check: () => {
+      const r = run(of("switch").map(() => true)), lit = r.b.filter(x => x > 0.3 && x < 0.7);
+      if (of("bulb").length < 2) return "You need 2 bulbs.";
+      return lit.length >= 2 ? null : "Put both bulbs in ONE loop, one after the other. They share the push, so each gets half.";
+    } },
+  { name: "Two bright bulbs",
+    goal: "Two bulbs, both fully bright. Hint: give each bulb its own path from + to −.",
+    check: () => {
+      const r = run(of("switch").map(() => true));
+      if (of("bulb").length < 2) return "You need 2 bulbs.";
+      return r.b.filter(x => x > 0.9).length >= 2 ? null : "Each bulb needs its own path between + and −, side by side (that's called parallel).";
+    } },
+  { name: "AND: both switches",
+    goal: "Two switches. The bulb lights only when switch 1 AND switch 2 are ON.",
+    check: () => twoSwitches((a, b) => !!(a && b), "both must be ON") },
+  { name: "OR: either switch",
+    goal: "Two switches. The bulb lights when switch 1 OR switch 2 is ON (or both).",
+    check: () => twoSwitches((a, b) => !!(a || b), "any one ON is enough") },
+];
+const TSAVE = "hcw-sim-tasks";
+const tp = JSON.parse(localStorage.getItem(TSAVE) || '{"cur":0,"done":{}}');
+const tsave = () => localStorage.setItem(TSAVE, JSON.stringify(tp));
+
+function showTask() {
+  const t = TASKS[tp.cur];
+  $("tnum").textContent = `task ${tp.cur + 1}/${TASKS.length}`;
+  $("tname").textContent = t.name + (tp.done[tp.cur] ? " ✅" : "");
+  $("tgoal").textContent = t.goal;
+  $("prev").disabled = tp.cur === 0;
+  $("next").disabled = tp.cur === TASKS.length - 1;
+}
+function check() {
+  const r = run(), miss = r.short ? "Fix the short circuit first." : TASKS[tp.cur].check();
+  if (miss) { $("status").innerHTML = "❌ " + miss; return; }
+  tp.done[tp.cur] = 1; tsave(); showTask();
+  $("status").innerHTML = tp.cur < TASKS.length - 1
+    ? `✅ <b>Done!</b> Tap ▶ for the next task (or clear the board first).`
+    : `✅ <b>All ${TASKS.length} tasks done!</b> AND and OR are exactly the gates of ch 6 and 8, built from switches.`;
+}
+
+// ---- input ----
 function setTool(t) {
   tool = t;
   for (const b of document.querySelectorAll("#tools button")) b.classList.toggle("on", b.dataset.t === tool);
@@ -167,5 +268,10 @@ $("tools").addEventListener("click", e => {
   if (t === "clear") { if (confirm("Clear the board?")) { parts = {}; save(); render(); } }
   else if (t) setTool(t);
 });
+$("prev").onclick = () => { tp.cur--; tsave(); showTask(); render(); };
+$("next").onclick = () => { tp.cur++; tsave(); showTask(); render(); };
+$("check").onclick = check;
 setTool("wire");
+showTask();
 render();
+requestAnimationFrame(animate);
