@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Math Book · Ch 1 Counting to 20</title>
+<style>
+:root{--bg:#0f1220;--card:#181c2f;--ink:#e8eaf6;--mut:#9aa0c3;--a:#ffb347;--b:#5ec8ff;--c:#7dffa0;--bad:#ff6b6b;--r:#ff7a9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;background:#0f1220ee;padding:10px 16px;display:flex;justify-content:space-between;z-index:5;border-bottom:1px solid #2a2f4a}
+main{max-width:720px;margin:auto;padding:12px}
+.card{scroll-margin-top:60px;background:var(--card);border-radius:14px;padding:16px;margin:14px 0}
+h2{margin:.1em 0 .4em;font-size:1.15em}h2 .ok{color:var(--c)}
+.an{color:var(--mut);font-style:italic;margin:.2em 0 .7em}
+button{font:inherit;background:#2a3050;color:var(--ink);border:1px solid #3d4470;border-radius:10px;padding:8px 13px;margin:3px;cursor:pointer;min-width:44px}
+button:active{transform:scale(.96)}
+.fb{min-height:1.5em;margin-top:8px}.good{color:var(--c)}.bad{color:var(--bad)}
+svg{width:100%;display:block;background:#11152a;border-radius:10px;touch-action:manipulation}
+.c{text-align:center}small{color:var(--mut)}a{color:var(--b)}
+</style></head><body>
+<header><b>Ch 1 · Counting to 20</b><span id="score">0/5 ✓</span></header>
+<main>
+<p><small>Based on <i>One Math Book</i>, Book 1, Chapter 1 (One Course, one-course.com, CC BY-NC-SA 4.0). Interactive adaptation, same license.</small></p>
+
+<section class="card" data-step="count"><h2>1 · How to count <span class="ok"></span></h2>
+<p class="an">Touch each marble once. Never skip one, never touch one twice. The last number you say is how many there are.</p>
+<svg id="sv1" viewBox="0 0 640 220"></svg>
+<p class="c">How many marbles? <span id="b1"></span></p>
+<div class="fb"></div></section>
+
+<section class="card" data-step="line"><h2>2 · The number line <span class="ok"></span></h2>
+<p class="an">Each number has its place on the line. Going right, numbers get bigger. Each number has one neighbour just before it and one just after.</p>
+<svg id="sv2" viewBox="0 0 640 120"></svg>
+<p class="c" id="q2"></p>
+<div class="fb"></div></section>
+
+<section class="card" data-step="pair"><h2>3 · Who has more? Make pairs <span class="ok"></span></h2>
+<p class="an">Line up the two groups side by side, one from each. The group with marbles left over has more.</p>
+<svg id="sv3" viewBox="0 0 640 170"></svg>
+<p class="c"><button id="pairbtn">Make the pairs</button></p>
+<p class="c" id="q3"></p>
+<div class="fb"></div></section>
+
+<section class="card" data-step="sign"><h2>4 · &lt; or &gt; <span class="ok"></span></h2>
+<p class="an">The open side of the sign faces the bigger number, like a mouth eating the bigger pile. 12 &gt; 9, 9 &lt; 12.</p>
+<p class="c" style="font-size:2.2em" id="q4"></p>
+<p class="c"><button data-s="<">&lt;</button><button data-s=">">&gt;</button></p>
+<div class="fb"></div></section>
+
+<section class="card" data-step="race"><h2>5 · First, second, third… <span class="ok"></span></h2>
+<p class="an">These words give a position, not an amount. The third runner is one person, standing in place number 3.</p>
+<svg id="sv5" viewBox="0 0 640 130"></svg>
+<p class="c" id="q5"></p>
+<div class="fb"></div></section>
+
+<p><small>Exercises 1.1–1.9 and their solutions are in the book (p. 3–4, solutions p. 302): <a href="https://one-course.com/books">one-course.com/books</a>.</small></p>
+</main>
+<script>
+const KEY='omb-c01',done=JSON.parse(localStorage[KEY]||'{}');
+const $=s=>document.querySelector(s),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function upd(){$('#score').textContent=Object.keys(done).length+'/5 ✓';for(const s in done)$(`[data-step=${s}] .ok`).textContent='✓'}
+function fb(s,m,ok){const e=$(`[data-step=${s}] .fb`);e.innerHTML=m;e.className='fb '+(ok?'good':'bad')}
+function win(s,m){done[s]=1;localStorage[KEY]=JSON.stringify(done);upd();fb(s,m,1)}
+const NS='http://www.w3.org/2000/svg';function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+function choices(box,right,n,cb){box.innerHTML='';const set=new Set([right]);while(set.size<n)set.add(Math.max(0,right+rnd(-3,3)));[...set].sort((a,b)=>a-b).forEach(v=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>cb(v);box.append(b)})}
+upd();
+
+// 1 counting marbles: tap each, auto-number
+(()=>{const s=$('#sv1');let n,said;
+function nw(){s.innerHTML='';n=rnd(5,15);said=0;const pts=[];
+while(pts.length<n){const p=[rnd(40,600),rnd(35,185)];if(pts.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>52))pts.push(p)}
+pts.forEach(([x,y])=>{const g=el(s,'g',{style:'cursor:pointer'});el(g,'circle',{cx:x,cy:y,r:20,fill:'#5ec8ff'});
+g.onclick=()=>{if(g.dataset.d){fb('count','Already counted! Touch each marble only once.',0);return}g.dataset.d=1;said++;g.firstChild.setAttribute('fill','#2a3050');el(g,'text',{x,y:y+6,'text-anchor':'middle',fill:'#ffb347','font-size':18,'font-weight':700},said)}});
+fb('count','Tap the marbles one by one. Then pick the answer.',1);
+choices($('#b1'),n,4,v=>{if(v===n){win('count',`✔ ${n}. The last number you said is the answer. New marbles in 2 s.`);setTimeout(nw,2200)}else fb('count',said===n?`You counted ${said}… what was the last number you said?`:`Not ${v}. Count by tapping: every marble once.`,0)})}nw()})();
+
+// 2 number line neighbours
+(()=>{const s=$('#sv2');let x0,kind,ans;
+function nw(){s.innerHTML='';el(s,'line',{x1:15,y1:55,x2:625,y2:55,stroke:'#9aa0c3','stroke-width':2});
+x0=rnd(1,19);kind=rnd(0,2);ans=kind===0?x0-1:kind===1?x0+1:null;
+let lo,hi;if(kind===2){lo=rnd(1,17);hi=lo+2;ans=lo+1}
+for(let i=0;i<=20;i++){const x=20+i*30,hl=(kind<2&&i===x0)||(kind===2&&(i===lo||i===hi));
+const c=el(s,'circle',{cx:x,cy:55,r:11,fill:hl?'#ffb347':'#2a3050',stroke:'#5ec8ff',style:'cursor:pointer'});
+el(s,'text',{x,y:95,'text-anchor':'middle',fill:hl?'#ffb347':'#e8eaf6','font-size':14},i);
+c.onclick=()=>{if(i===ans){c.setAttribute('fill','#7dffa0');win('line',`✔ ${i}. ${kind===0?'Just before = one step left.':kind===1?'Just after = one step right.':'In between = the middle stop.'} Next one in 2 s.`);setTimeout(nw,2200)}
+else{c.setAttribute('fill','#ff6b6b');setTimeout(()=>c.setAttribute('fill',hl?'#ffb347':'#2a3050'),500);fb('line',`That's ${i}. ${i>ans?'Too far right.':'Too far left.'}`,0)}}}
+$('#q2').innerHTML=kind===0?`Tap the number <b>just before ${x0}</b>.`:kind===1?`Tap the number <b>just after ${x0}</b>.`:`Tap the number <b>between ${lo} and ${hi}</b>.`}nw()})();
+
+// 3 pairing
+(()=>{const s=$('#sv3');let a,b,paired;
+function nw(){s.innerHTML='';paired=0;a=rnd(3,12);do b=rnd(3,12);while(b===a&&Math.random()<.7);
+for(let i=0;i<a;i++)el(s,'circle',{cx:rnd(30,300),cy:rnd(25,145),r:13,fill:'#5ec8ff',class:'A'});
+for(let i=0;i<b;i++)el(s,'circle',{cx:rnd(340,610),cy:rnd(25,145),r:13,fill:'#ff7a9c',class:'B'});
+$('#q3').innerHTML='';fb('pair','Blue or red: which has more? Tap the button to line them up in pairs.',1)}
+$('#pairbtn').onclick=()=>{if(paired)return;paired=1;const A=[...s.querySelectorAll('.A')],B=[...s.querySelectorAll('.B')];
+A.forEach((c,i)=>{c.setAttribute('cx',30+i*48);c.setAttribute('cy',50);if(i>=B.length)el(s,'circle',{cx:30+i*48,cy:50,r:19,fill:'none',stroke:'#ffb347','stroke-width':3})});
+B.forEach((c,i)=>{c.setAttribute('cx',30+i*48);c.setAttribute('cy',120);if(i>=A.length)el(s,'circle',{cx:30+i*48,cy:120,r:19,fill:'none',stroke:'#ffb347','stroke-width':3})});
+for(let i=0;i<Math.min(a,b);i++)el(s,'line',{x1:30+i*48,y1:63,x2:30+i*48,y2:107,stroke:'#9aa0c3','stroke-dasharray':3});
+const q=$('#q3');q.innerHTML='';[['Blue','A'],['Red','B'],['Same','S']].forEach(([t,k])=>{const bt=document.createElement('button');bt.textContent=t;bt.onclick=()=>{const r=a>b?'A':b>a?'B':'S';
+if(k===r){win('pair',r==='S'?'✔ No marble left over: both groups have the same amount.':`✔ The circled marbles have no partner, so ${r==='A'?'blue':'red'} has ${Math.abs(a-b)} more. New round in 2.5 s.`);setTimeout(nw,2500)}else fb('pair','Look for the circled marbles: they are the ones with no partner.',0)};q.append(bt)})};
+nw()})();
+
+// 4 signs
+(()=>{let x,y;function nw(){x=rnd(0,20);do y=rnd(0,20);while(y===x);$('#q4').textContent=`${x}  ?  ${y}`}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const r=x>y?'>':'<';if(b.dataset.s===r){win('sign',`✔ ${x} ${r} ${y}: the open side faces ${Math.max(x,y)}, the bigger number. Next one…`);setTimeout(nw,1600)}else fb('sign',`On the line, ${Math.max(x,y)} is further right, so it's bigger. The open side must face it.`,0)});nw()})();
+
+// 5 race positions
+(()=>{const s=$('#sv5'),names=['Ana','Bob','Cleo','Dan','Emma'],ord=['first','second','third','fourth','fifth'];let order,ask,mode;
+function nw(){s.innerHTML='';order=[...names].sort(()=>Math.random()-.5);ask=rnd(0,4);mode=rnd(0,1);
+el(s,'line',{x1:600,y1:10,x2:600,y2:120,stroke:'#fff','stroke-width':4,'stroke-dasharray':'8 6'});el(s,'text',{x:605,y:125,fill:'#9aa0c3','font-size':12},'finish');
+order.forEach((n,i)=>{const x=540-i*110;const g=el(s,'g',{style:'cursor:pointer'});el(g,'circle',{cx:x,cy:55,r:24,fill:['#5ec8ff','#ff7a9c','#7dffa0','#ffb347','#c39bff'][names.indexOf(n)]});
+el(g,'text',{x,y:61,'text-anchor':'middle',fill:'#000','font-size':14,'font-weight':700},n);
+g.onclick=()=>{if(mode===0){if(i===ask){win('race',`✔ ${n} is ${ord[i]}: 1 person, in place number ${i+1}. Next race in 2 s.`);setTimeout(nw,2200)}else fb('race',`${n} is ${ord[i]}. Count from the finish line: 1st, 2nd, 3rd…`,0)}}});
+$('#q5').innerHTML='';if(mode===0)$('#q5').innerHTML=`Tap the runner who arrives <b>${ord[ask]}</b>.`;
+else{$('#q5').innerHTML=`In which place is <b>${order[ask]}</b>? `;ord.forEach((o,k)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(k===ask){win('race',`✔ ${order[ask]} is ${o}. Next race in 2 s.`);setTimeout(nw,2200)}else fb('race','Count from the runner touching the finish line: that one is first.',0)};$('#q5').append(b)})}}nw()})();
+</script></body></html>
