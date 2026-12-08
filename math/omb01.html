@@ -20,6 +20,12 @@ svg{width:100%;display:block;background:#11152a;border-radius:10px;touch-action:
 <main>
 <p><small>Based on <i>One Math Book</i>, Book 1, Chapter 1 (One Course, one-course.com, CC BY-NC-SA 4.0). Interactive adaptation, same license.</small></p>
 
+<section class="card" id="lesson"><h2>📖 Lesson <span id="lp" style="color:var(--mut);font-weight:400"></span></h2>
+<div id="lt" style="font-size:1.1em;min-height:5em"></div>
+<div id="lq" class="c"></div>
+<div id="lfb" class="fb"></div>
+<p class="c"><button id="lb">◀</button><button id="ln">Next ▶</button></p></section>
+
 <section class="card" data-step="count"><h2>1 · How to count <span class="ok"></span></h2>
 <p class="an">Touch each marble once. Never skip one, never touch one twice. The last number you say is how many there are.</p>
 <svg id="sv1" viewBox="0 0 640 220"></svg>
@@ -62,6 +68,27 @@ function win(s,m){done[s]=1;localStorage[KEY]=JSON.stringify(done);upd();fb(s,m,
 const NS='http://www.w3.org/2000/svg';function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
 function choices(box,right,n,cb){box.innerHTML='';const set=new Set([right]);while(set.size<n)set.add(Math.max(0,right+rnd(-3,3)));[...set].sort((a,b)=>a-b).forEach(v=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>cb(v);box.append(b)})}
 upd();
+
+// guided lesson: one idea per screen, a question gates "Next"
+(()=>{const A='🍎',L=[
+{t:'Counting answers the first question of maths: <b>how many?</b>'},
+{t:'Rule 1: touch each object <b>once</b>, saying 1, 2, 3… in order.<br>Rule 2: don\'t skip any, don\'t touch one twice.<br>Rule 3: the <b>last number you say</b> is the answer.'},
+{t:`How many apples?<br><span style="font-size:1.6em">${A.repeat(7)}</span>`,o:[6,7,8],a:7,w:'7. You said 1…7, and the last number is the answer.'},
+{t:'The order doesn\'t matter: count left to right or right to left, 7 apples are still 7.'},
+{t:'An empty box has <b>zero</b> things in it. We write <b>0</b>.<br>How many apples in this box? <span style="font-size:1.6em">[ &nbsp; &nbsp; ]</span>',o:[0,1,10],a:0,w:'0: nothing to count.'},
+{t:'After 9 we need <b>two digits</b>: 13 is one ten and 3 more. 20 is two tens.'},
+{t:'What comes just <b>after</b> 9?',o:[8,10,19],a:10,w:'10: the first number with two digits.'},
+{t:'On the <b>number line</b> every number has its place. Going <b>right</b> means bigger.<br>Which is bigger, 12 or 9?',o:[12,9],a:12,w:'12 sits further right on the line.'},
+{t:'Just <b>before</b> 14 comes…?',o:[13,15,4],a:13,w:'13: one step left.'},
+{t:'Who has more? Make <b>pairs</b>, one from each group. The group with some left over has more.<br>🔵🔵🔵🔵🔵<br>🔴🔴🔴',o:['Blue','Red','Same'],a:'Blue',w:'Blue: 2 blue are left with no partner.'},
+{t:'We write <b>12 &gt; 9</b> (12 is more) and <b>9 &lt; 12</b> (9 is less). The open side faces the bigger number.<br>7 ? 5',o:['<','>'],a:'>',w:'7 > 5'},
+{t:'<b>First, second, third</b> tell a position, not an amount. The third runner is one person, standing in place 3.'},
+{t:'🎉 You finished the Chapter 1 lesson. Practise with the 5 games below.'}];
+let i=+(localStorage['omb-c01-l']||0),ok;
+function show(){const s=L[i];ok=!s.o;localStorage['omb-c01-l']=i;$('#lp').textContent=`${i+1}/${L.length}`;$('#lt').innerHTML=s.t;$('#lfb').textContent='';$('#lq').innerHTML='';
+(s.o||[]).forEach(v=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(v===s.a){ok=1;$('#lfb').className='fb good';$('#lfb').textContent='✔ '+s.w}else{$('#lfb').className='fb bad';$('#lfb').textContent='Not quite. Try again.'}};$('#lq').append(b)});
+$('#lb').disabled=i===0;$('#ln').disabled=i===L.length-1}
+$('#ln').onclick=()=>{if(!ok){$('#lfb').className='fb bad';$('#lfb').textContent='Answer first 🙂';return}i++;show()};$('#lb').onclick=()=>{i--;show()};show()})();
 
 // 1 counting marbles: tap each, auto-number
 (()=>{const s=$('#sv1');let n,said;
