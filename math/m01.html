@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math 1 · Whole numbers</title>
+<style>
+:root{--bg:#0f1220;--card:#181c2f;--ink:#e8eaf6;--mut:#9aa0c3;--a:#ffb347;--b:#5ec8ff;--c:#7dffa0;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;background:#0f1220ee;padding:10px 16px;display:flex;justify-content:space-between;z-index:5;border-bottom:1px solid #2a2f4a}
+main{max-width:720px;margin:auto;padding:12px}
+.card{scroll-margin-top:60px;background:var(--card);border-radius:14px;padding:16px;margin:14px 0}
+h2{margin:.1em 0 .4em;font-size:1.15em}h2 .ok{color:var(--c)}
+.an{color:var(--mut);font-style:italic;margin:.2em 0 .7em}
+button{font:inherit;background:#2a3050;color:var(--ink);border:1px solid #3d4470;border-radius:10px;padding:8px 13px;margin:3px;cursor:pointer}
+button:active{transform:scale(.96)}button.pri{background:var(--b);color:#001;border:0;font-weight:600}
+.fb{min-height:1.5em;margin-top:8px}.good{color:var(--c)}.bad{color:var(--bad)}
+canvas,svg{width:100%;display:block;background:#11152a;border-radius:10px;touch-action:none}
+.big{font-size:2em;letter-spacing:.08em;text-align:center;margin:8px 0}
+.dig{display:inline-block;padding:2px 5px;border-radius:6px;cursor:pointer}.dig.sel{background:var(--a);color:#000}
+.gap{display:inline-block;width:12px;cursor:pointer;color:var(--a)}
+small{color:var(--mut)}a{color:var(--b)}
+</style></head><body>
+<header><b>Math · Ch 1.1 Whole numbers</b><span id="score">0/5 ✓</span></header>
+<main>
+<p><small>Follows the order of OpenStax <i>Prealgebra 2e</i>, section 1.1 (free at <a href="https://openstax.org/books/prealgebra-2e/pages/1-1-introduction-to-whole-numbers">openstax.org</a>). The explanations and games here are our own.</small></p>
+
+<section class="card" data-step="count"><h2>1 · Counting vs whole numbers <span class="ok"></span></h2>
+<p class="an">Counting numbers = what you say when counting parcels: 1, 2, 3… Whole numbers = the same, plus 0 (an empty van).</p>
+<svg id="nl" viewBox="0 0 640 110"></svg>
+<p>Tap every dot that is a <b>whole number but NOT a counting number</b>.</p>
+<div class="fb"></div></section>
+
+<section class="card" data-step="blocks"><h2>2 · Build a number with blocks <span class="ok"></span></h2>
+<p class="an">A cube = 1. A rod = 10 cubes glued. A flat = 10 rods = 100. Like coins: 1 €, 10 € note, 100 € note.</p>
+<div class="big">Build <span id="tgt"></span></div>
+<canvas id="cv" width="640" height="300"></canvas>
+<div style="text-align:center">
+<button data-k="100">+ flat (100)</button><button data-k="10">+ rod (10)</button><button data-k="1">+ cube (1)</button><button data-k="0">reset</button>
+<div>You have: <b id="have">0</b></div></div>
+<div class="fb"></div></section>
+
+<section class="card" data-step="place"><h2>3 · Which place? <span class="ok"></span></h2>
+<p class="an">Each slot is worth 10× the slot on its right — like moving from cubes to rods to flats.</p>
+<div class="big" id="pnum"></div>
+<p>Tap the digit in the <b id="pask"></b> place.</p>
+<div class="fb"></div></section>
+
+<section class="card" data-step="comma"><h2>4 · Put the commas <span class="ok"></span></h2>
+<p class="an">Big numbers are read in groups of 3 from the right (ones, thousands, millions) — like splitting a long phone number to read it.</p>
+<div class="big" id="cnum"></div>
+<div style="text-align:center"><button class="pri" id="cchk">Check</button></div>
+<div class="fb"></div></section>
+
+<section class="card" data-step="round"><h2>5 · Rounding <span class="ok"></span></h2>
+<p class="an">Rounding = "which bus stop is closer?" On a tie (exactly halfway), go up.</p>
+<svg id="rl" viewBox="0 0 640 120"></svg>
+<p style="text-align:center">Round <b id="rn"></b> to the nearest ten: <span id="rbtn"></span></p>
+<div class="fb"></div></section>
+<p><small>Source structure: OpenStax Prealgebra 2e (CC BY-NC-SA 4.0), Lynn Marecek et al. This page: CC BY-NC-SA 4.0.</small></p>
+</main>
+<script>
+const KEY='math-m01',done=JSON.parse(localStorage[KEY]||'{}');
+function tick(s,msg){const c=document.querySelector(`[data-step=${s}]`);c.querySelector('.ok').textContent='✓';done[s]=1;localStorage[KEY]=JSON.stringify(done);upd();if(msg)fb(s,msg,1)}
+function fb(s,m,ok){const e=document.querySelector(`[data-step=${s}] .fb`);e.innerHTML=m;e.className='fb '+(ok?'good':'bad')}
+function upd(){document.getElementById('score').textContent=Object.keys(done).length+'/5 ✓';for(const s in done)document.querySelector(`[data-step=${s}] .ok`).textContent='✓'}
+upd();
+const NS='http://www.w3.org/2000/svg';function el(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+// 1 number line
+(()=>{const s=document.getElementById('nl');el(s,'line',{x1:20,y1:55,x2:625,y2:55,stroke:'#9aa0c3','stroke-width':2});
+el(s,'text',{x:600,y:95,fill:'#9aa0c3','font-size':18}).textContent='…';
+for(let i=0;i<=10;i++){const x=40+i*52,c=el(s,'circle',{cx:x,cy:55,r:13,fill:'#2a3050',stroke:'#5ec8ff','stroke-width':2,style:'cursor:pointer'});
+el(s,'text',{x,y:95,'text-anchor':'middle',fill:'#e8eaf6','font-size':18}).textContent=i;
+c.onclick=()=>{if(i===0){c.setAttribute('fill','#7dffa0');tick('count','Yes: 0. It is a whole number (nothing), but you never start counting with "zero". Every other dot is both.')}
+else{c.setAttribute('fill','#ff6b6b');setTimeout(()=>c.setAttribute('fill','#2a3050'),600);fb('count',`${i} is both: you can count "${i} parcels". Look for the one you never say when counting.`,0)}}}})();
+
+// 2 blocks (isometric 3D)
+(()=>{const cv=document.getElementById('cv'),g=cv.getContext('2d');let t,n={100:0,10:0,1:0};
+function newT(){t=rnd(1,3)*100+rnd(1,9)*10+rnd(1,9);document.getElementById('tgt').textContent=t}
+const S=9;let O=[0,0];function cube(x,y,z,col){
+const px=(a,b,c)=>[O[0]+(x+a-y-b)*S*.87,O[1]+(x+a+y+b)*S*.5-(z+c)*S];
+const f=(pts,c)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=c;g.fill();g.strokeStyle='#0008';g.stroke()};
+f([px(0,0,1),px(1,0,1),px(1,1,1),px(0,1,1)],col[0]);f([px(1,0,0),px(1,1,0),px(1,1,1),px(1,0,1)],col[1]);f([px(0,1,0),px(1,1,0),px(1,1,1),px(0,1,1)],col[2]);}
+function draw(){g.clearRect(0,0,640,300);const F=['#ffcf7a','#d98c2b','#b36d16'],R=['#8fdcff','#3a9fd0','#2a7aa3'],C=['#a6ffbf','#4fcf73','#36a054'];
+O=[120,165];for(let z=0;z<n[100];z++)for(let x=0;x<10;x++)for(let y=0;y<10;y++)cube(x,y,z*1.15,F); // flats stacked
+O=[330,150];for(let k=0;k<n[10];k++)for(let y=0;y<10;y++)cube(k*1.5,y,0,R);
+O=[540,200];for(let k=0;k<n[1];k++)cube((k%3)*1.5,Math.floor(k/3)*1.5,0,C);
+g.fillStyle='#9aa0c3';g.font='16px system-ui';g.fillText('flats (100)',70,290);g.fillText('rods (10)',300,290);g.fillText('cubes (1)',520,290);
+const v=n[100]*100+n[10]*10+n[1];document.getElementById('have').textContent=`${n[100]} flats + ${n[10]} rods + ${n[1]} cubes = ${v}`;return v}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(!k)n={100:0,10:0,1:0};else n[k]++;
+if(n[k]>9){n[k]--;fb('blocks','10 of the same = trade up! 10 cubes = 1 rod, 10 rods = 1 flat. Use the bigger piece.',0)}
+const v=draw();if(v===t){const s=String(t);tick('blocks',`✔ ${t} = ${s[0]}00 + ${s[1]}0 + ${s[2]}. Each digit just counts how many of one block size. New target set.`);n={100:0,10:0,1:0};newT();setTimeout(draw,1500)}
+else if(v>t)fb('blocks',`Too many: ${v} > ${t}. Reset and count the flats first.`,0)});
+newT();draw()})();
+
+// 3 place value
+(()=>{const names=['ones','tens','hundreds','thousands','ten-thousands','hundred-thousands','millions'];let num,ask;
+function nw(){num=String(rnd(1000000,9999999));ask=rnd(0,6);const p=document.getElementById('pnum');p.innerHTML='';
+[...num].forEach((d,i)=>{const pos=num.length-1-i;if(i&&pos%3==2)p.append(',');const s=document.createElement('span');s.className='dig';s.textContent=d;
+s.onclick=()=>{if(pos===ask){s.classList.add('sel');tick('place',`✔ Counting from the right: ones, tens, hundreds, then thousands… This ${d} is worth ${d}×${10**pos} = ${(d*10**pos).toLocaleString('en')}. New number below.`);setTimeout(nw,2200)}
+else fb('place',`That digit is in the <b>${names[pos]}</b> place. Count slots from the right: ones is the last one.`,0)};p.append(s)});
+document.getElementById('pask').textContent=names[ask]}nw()})();
+
+// 4 commas
+(()=>{let num,cuts=new Set();const box=document.getElementById('cnum');
+function nw(){num=String(rnd(10000,999999999));cuts.clear();draw()}
+function draw(){box.innerHTML='';[...num].forEach((d,i)=>{if(i){const g=document.createElement('span');g.className='gap';g.textContent=cuts.has(i)?',':'·';g.onclick=()=>{cuts.has(i)?cuts.delete(i):cuts.add(i);draw()};box.append(g)}box.append(d)})}
+document.getElementById('cchk').onclick=()=>{const want=new Set();for(let i=1;i<num.length;i++)if((num.length-i)%3===0)want.add(i);
+const ok=want.size===cuts.size&&[...want].every(x=>cuts.has(x));
+if(ok){tick('comma',`✔ ${(+num).toLocaleString('en')} — groups of 3 from the right. New number below.`);setTimeout(nw,2200)}
+else fb('comma','Not yet. Start at the RIGHT end and jump 3 digits at a time; the leftmost group can be 1, 2 or 3 digits.',0)};nw()})();
+
+// 5 rounding
+(()=>{const s=document.getElementById('rl');let x;
+function nw(){x=rnd(11,98);if(x%10===0)x++;const lo=x-x%10,hi=lo+10;s.innerHTML='';
+el(s,'line',{x1:40,y1:60,x2:600,y2:60,stroke:'#9aa0c3','stroke-width':2});
+for(let i=0;i<=10;i++){const px=40+i*56;el(s,'line',{x1:px,y1:i%10?52:40,x2:px,y2:i%10?68:80,stroke:i%10?'#555c88':'#ffb347','stroke-width':i%10?2:4});
+if(i%10===0)el(s,'text',{x:px,y:105,'text-anchor':'middle',fill:'#ffb347','font-size':20}).textContent=lo+i}
+el(s,'line',{x1:320,y1:40,x2:320,y2:80,stroke:'#ff6b6b','stroke-dasharray':4});el(s,'text',{x:320,y:30,'text-anchor':'middle',fill:'#ff6b6b','font-size':13}).textContent='halfway '+(lo+5);
+const dot=el(s,'circle',{cx:40+(x-lo)*56,cy:60,r:10,fill:'#7dffa0'});el(s,'text',{x:40+(x-lo)*56,y:105,'text-anchor':'middle',fill:'#7dffa0','font-size':16}).textContent=x;
+document.getElementById('rn').textContent=x;const rb=document.getElementById('rbtn');rb.innerHTML='';
+[lo,hi].forEach(v=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{const right=(x%10>=5)?hi:lo;
+const tx=40+(right-lo)*56;dot.animate([{cx:dot.getAttribute('cx')},{cx:tx}],{duration:700,fill:'forwards'});
+if(v===right){tick('round',`✔ ${x}: the ones digit is ${x%10}, ${x%10>=5?'5 or more → go up':'less than 5 → go down'} to ${right}. New number in 2 s.`);setTimeout(nw,2400)}
+else fb('round',`Watch the dot: it's ${Math.abs(x-right)} away from ${right} but ${Math.abs(x-v)} from ${v}. Rule: ones digit 5+ → up, else down.`,0)};rb.append(b)})}nw()})();
+</script></body></html>
